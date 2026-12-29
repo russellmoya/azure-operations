@@ -1,0 +1,74 @@
+# Daily health report, read-only. Setup: docs/setup-azure-devops.md
+#
+# WHEN: every weekday at 10:10 UTC, and by hand with "Run pipeline".
+#
+#   Winter (UTC-5): 5:10 in Montreal
+#   Summer (UTC-4): 6:10 in Montreal
+#
+# Azure DevOps schedules always use UTC and ignore clock changes. When the clocks
+# change in Montreal, the report arrives one hour earlier or later, but always before
+# 7:00. There is nothing to edit. A test checks this for every weekday of two years.
+
+trigger: none
+pr: none
+
+schedules:
+  - cron: '10 10 * * 1-5'
+    displayName: Weekdays, before 7:00 in Montreal
+    branches:
+      include:
+        - main
+    # Without this line, Azure DevOps skips the run when the code has not changed.
+    always: true
+
+pool:
+  vmImage: ubuntu-24.04
+
+jobs:
+  - job: DailyHealth
+    displayName: Daily health report
+    timeoutInMinutes: 30
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        persistCredentials: false
+
+      # There is nothing to download on the first run: a warning is normal that day.
+      - task: DownloadPipelineArtifact@2
+        displayName: Get the previous report
+        continueOnError: true
+        inputs:
+          buildType: specific
+          project: $(System.TeamProjectId)
+          definition: $(System.DefinitionId)
+          buildVersionToDownload: latestFromBranch
+          branchName: refs/heads/main
+          # A report with a critical item is a failed run. It is still the previous report.
+          allowPartiallySucceededBuilds: true
+          allowFailedBuilds: true
+          artifactName: daily-health
+          targetPath: $(Pipeline.Workspace)/previous
+
+      # Signs in without a password, shows the report on the run page, and fails if
+      # something is critical. Azure DevOps then sends the email.
+      - task: AzureCLI@2
+        displayName: Check everything and write the report
+        inputs:
+          azureSubscription: azure-daily-health
+          scriptType: pscore
+          scriptLocation: scriptPath
+          scriptPath: 01-daily-health/Start-DailyHealth.ps1
+          arguments: >-
+            -PreviousState "$(Pipeline.Workspace)/previous/state.json"
+            -OutputFolder "$(Build.ArtifactStagingDirectory)/daily-health"
+            -FailOnCritical
+        env:
+          # The token of this job. Used only to read the list of pipeline runs.
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+      - task: PublishPipelineArtifact@1
+        displayName: Keep the report for tomorrow
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: $(Build.ArtifactStagingDirectory)/daily-health
+          artifact: daily-health
