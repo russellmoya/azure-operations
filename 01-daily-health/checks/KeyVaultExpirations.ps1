@@ -18,7 +18,7 @@ foreach ($group in $Context.Settings.ResourceGroups) {
     }
 }
 if (-not $vaults -and $allGroupsRead) {
-    New-ReportItem -Context $Context -Check $check -Level Information -Id 'vault:none' -Text 'Vault.None'
+    New-ReportItem -Context $Context -Check $check -Level Information -Id 'vault:none' -Text 'Vault.None' -Link 'https://portal.azure.com/#browse/Microsoft.KeyVault%2Fvaults'
 }
 
 foreach ($vault in $vaults) {

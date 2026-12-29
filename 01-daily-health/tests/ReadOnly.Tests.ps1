@@ -27,8 +27,9 @@ Describe 'Read-only' {
     }
 
     It 'fails when a check gets a command that changes something: <_>' -ForEach 'Remove-AzResource -ResourceId $id', 'az vm delete --ids $id', 'Invoke-RestMethod -Method Patch -Uri $uri' {
-        $code = (Get-Content "$PSScriptRoot/../checks/Backups.ps1" -Raw) + "`n$_"
-        Find-UnsafeCommand -Code $code -Name 'Backups.ps1' -Known $known | Should -HaveCount 1
+        $code = Get-Content "$PSScriptRoot/../checks/Backups.ps1" -Raw
+        $before = @(Find-UnsafeCommand -Code $code -Name 'Backups.ps1' -Known $known).Count
+        Find-UnsafeCommand -Code "$code`n$_" -Name 'Backups.ps1' -Known $known | Should -HaveCount ($before + 1)
     }
 
     It 'the folder holds no other kind of program' {

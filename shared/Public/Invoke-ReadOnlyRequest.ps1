@@ -36,11 +36,14 @@ function Invoke-ReadOnlyRequest {
             Stop-Check -Reason SignIn -Detail $Service
         }
 
+        # A service that already did not answer gets one try only. Otherwise a large outage
+        # would use all the time of the run, and there would be no report at all.
+        $tries = if ($Context.SilentHosts -contains $next.Host) { 1 } else { $MaxTries }
         $try = 0
         do {
             $try++
             $reply = Invoke-HttpGet -Context $Context -Uri $next -Token $Context.Tokens[$Service]
-            $again = $try -lt $MaxTries -and ($reply.Problem -or $reply.Status -eq 429 -or $reply.Status -ge 500)
+            $again = $try -lt $tries -and ($reply.Problem -or $reply.Status -eq 429 -or $reply.Status -ge 500)
             if ($again -and -not $Context.IsDemo) {
                 $wait = 5 * $try
                 $asked = 0
@@ -52,7 +55,10 @@ function Invoke-ReadOnlyRequest {
         } while ($again)
 
         $detail = "HTTP $($reply.Status), $($next.Host)"
-        if ($reply.Problem) { Stop-Check -Reason $reply.Problem -Detail $next.Host }
+        if ($reply.Problem) {
+            $Context.SilentHosts.Add($next.Host)
+            Stop-Check -Reason $reply.Problem -Detail $next.Host
+        }
         switch ($reply.Status) {
             200 { break }
             # Azure DevOps answers 203 or 302 (its sign-in page) when access is refused.

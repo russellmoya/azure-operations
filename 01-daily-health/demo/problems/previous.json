@@ -1,9 +1,20 @@
 {
   "version": 1,
   "date": "2027-01-11T10:10:00Z",
+  "checks": {
+    "ResourceHealth": "2027-01-11T10:10:00Z",
+    "AppAddresses": "2027-01-11T10:10:00Z",
+    "AzureAlerts": "2027-01-11T10:10:00Z",
+    "AzureServiceHealth": "2027-01-11T10:10:00Z",
+    "Backups": "2027-01-11T10:10:00Z",
+    "KeyVaultExpirations": "2027-01-11T10:10:00Z",
+    "EntraCredentials": "2027-01-11T10:10:00Z",
+    "Pipelines": "2027-01-11T10:10:00Z",
+    "Microsoft365Health": "2027-01-11T10:10:00Z"
+  },
   "items": [
     {
-      "id": "backup:rsv-demo:azureiaasvm/vm-demo-files",
+      "id": "backup:/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-demo-data/providers/microsoft.recoveryservices/vaults/rsv-demo:azureiaasvm/vm-demo-files",
       "check": "Backups",
       "level": "Critical",
       "what": "Backup failed: vm-demo-files, in rsv-demo",

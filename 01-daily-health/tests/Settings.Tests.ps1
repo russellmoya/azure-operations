@@ -31,6 +31,7 @@ Describe 'Settings' {
         @{ Case = 'an address that is not complete'; From = "'https://www.example.com/'"; To = "'www.example.com'"; Message = 'full Address' }
         @{ Case = 'a check that is forgotten'; From = "@{ Name = 'Backups'; Enabled = `$true }"; To = ''; Message = 'Backups is not in the settings' }
         @{ Case = 'a check that does not exist'; From = "Name = 'Backups'"; To = "Name = 'Backup'"; Message = 'Backup has no file' }
+        @{ Case = 'two apps with one name'; From = "        # @{ Name = 'Example API'"; To = "        @{ Name = 'Example site'"; Message = 'Example site is used twice' }
         @{ Case = 'all checks off'; From = 'Enabled = $true'; To = 'Enabled = $false'; Message = 'All checks are off' }
     ) {
         Test-Change $From $To | Should -Match $Message

@@ -26,10 +26,10 @@ function Invoke-HttpGet {
     $problem = $null
     try {
         if ($Token) {
-            $response = Invoke-WebRequest -Method Get -Uri $Uri -Authentication Bearer -Token $Token -TimeoutSec $TimeoutSec -MaximumRedirection $MaximumRedirection -SkipHttpErrorCheck -ErrorAction Stop -Verbose:$false -Debug:$false
+            $response = Invoke-WebRequest -Method Get -Uri $Uri -Authentication Bearer -Token $Token -TimeoutSec $TimeoutSec -OperationTimeoutSeconds $TimeoutSec -MaximumRedirection $MaximumRedirection -SkipHttpErrorCheck -ErrorAction Stop -Verbose:$false -Debug:$false
         }
         else {
-            $response = Invoke-WebRequest -Method Get -Uri $Uri -TimeoutSec $TimeoutSec -MaximumRedirection $MaximumRedirection -SkipHttpErrorCheck -ErrorAction Stop -Verbose:$false -Debug:$false
+            $response = Invoke-WebRequest -Method Get -Uri $Uri -TimeoutSec $TimeoutSec -OperationTimeoutSeconds $TimeoutSec -MaximumRedirection $MaximumRedirection -SkipHttpErrorCheck -ErrorAction Stop -Verbose:$false -Debug:$false
         }
         $status = [int]$response.StatusCode
         $content = $response.Content

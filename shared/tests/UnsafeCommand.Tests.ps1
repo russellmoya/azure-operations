@@ -25,6 +25,10 @@ Describe 'Find-UnsafeCommand' {
         '[scriptblock]::Create("x")'
         '$x.Delete()'
         '$x.$method()'
+        '$files | ForEach-Object Delete'
+        '$files | ForEach-Object -MemberName Delete'
+        '$files.ForEach("Delete")'
+        '$ExecutionContext.InvokeCommand.NewScriptBlock("x")'
         'function a { Remove-AzResource }'
     ) {
         Find-UnsafeCommand -Code $_ | Should -Not -BeNullOrEmpty
@@ -38,6 +42,10 @@ Describe 'Find-UnsafeCommand' {
         'Invoke-WebRequest @all'
     ) {
         Find-UnsafeCommand -Name 'Invoke-HttpGet.ps1' -Code $_ | Should -Not -BeNullOrEmpty
+    }
+
+    It 'refuses another call in the files that may run a script: <Name>' -ForEach @{ Name = 'Invoke-Check.ps1' }, @{ Name = 'Shared.psm1' }, @{ Name = 'Start-DailyHealth.ps1' } {
+        Find-UnsafeCommand -Name $Name -Code '$command = "Remove-AzResource"; & $command' | Should -Not -BeNullOrEmpty
     }
 
     It 'refuses another az command in the sign-in file' {

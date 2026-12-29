@@ -98,11 +98,32 @@ Describe 'Compare-Report' {
         $context = New-TestContext -PreviousState $state
         (Compare-Report -Context $context -Results (New-TestResult Backups)).Solved.id | Should -Be 'a'
     }
-    It 'does not follow information items' {
+    It 'never calls an information item new, open or solved, but keeps its first date' {
         $context = New-TestContext -PreviousState (New-PreviousState)
         $item = New-TestItem $context 'a' Information
-        (Compare-Report -Context $context -Results (New-TestResult Backups $item)).State.items.Count | Should -Be 0
+        $state = (Compare-Report -Context $context -Results (New-TestResult Backups $item)).State | ConvertTo-Json -Depth 5 | ConvertFrom-Json
         $item.Change | Should -BeNullOrEmpty
+        $state.items.firstSeen | Should -Be $context.Now
+
+        $later = New-TestContext -PreviousState $state
+        (Compare-Report -Context $later -Results (New-TestResult Backups)).Solved.Count | Should -Be 0
+    }
+    It 'calls an item new when it was only information before' {
+        $context = New-TestContext -PreviousState (New-PreviousState @{ id = 'a'; level = 'Information' })
+        $item = New-TestItem $context 'a' Critical
+        $null = Compare-Report -Context $context -Results (New-TestResult Backups $item)
+        $item.Change | Should -Be 'New'
+    }
+    It 'calls a failure solved when only information remains' {
+        $context = New-TestContext -PreviousState (New-PreviousState @{ id = 'a' })
+        (Compare-Report -Context $context -Results (New-TestResult Backups (New-TestItem $context 'a' Information))).Solved.id | Should -Be 'a'
+    }
+    It 'remembers when each check last ran completely' {
+        $context = New-TestContext -PreviousState (New-PreviousState -Checks @{ Backups = '2027-01-08T10:10:00Z' })
+        $checks = (Compare-Report -Context $context -Results (New-TestResult Backups @() Failed), (New-TestResult Pipelines), (New-TestResult AzureAlerts @() Off)).State.checks
+        $checks.Backups | Should -Be '2027-01-08T10:10:00Z'
+        $checks.Pipelines | Should -Be $context.Now
+        $checks.Contains('AzureAlerts') | Should -BeFalse
     }
 }
 
@@ -113,6 +134,8 @@ Describe 'Get-LookBack' {
         @{ Case = 'over the weekend'; Previous = @{ Date = '2027-01-08T10:10:00Z' }; Expected = '2027-01-08 10:10' }
         @{ Case = 'to the start of an open item'; Previous = @{ Items = @(@{ id = 'a'; since = '2027-01-05T01:00:00Z' }) }; Expected = '2027-01-05 01:00' }
         @{ Case = '24 hours when another check has an open item'; Previous = @{ Items = @(@{ id = 'a'; check = 'Pipelines'; since = '2027-01-05T01:00:00Z' }) }; Expected = '2027-01-11 10:10' }
+        @{ Case = 'to the last day when the check could run'; Previous = @{ Checks = @{ Backups = '2027-01-07T10:10:00Z' } }; Expected = '2027-01-07 10:10' }
+        @{ Case = '24 hours when only information was found earlier'; Previous = @{ Items = @(@{ id = 'a'; level = 'Information'; since = '2027-01-05T01:00:00Z' }) }; Expected = '2027-01-11 10:10' }
         @{ Case = '30 days at most'; Previous = @{ Date = '2026-01-01T00:00:00Z' }; Expected = '2026-12-13 10:10' }
     ) {
         $state = if ($Previous) { New-PreviousState @Previous }

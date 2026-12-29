@@ -33,13 +33,19 @@ function Find-UnsafeCommand {
         'AllowEmptyString', 'AllowNull', 'bool', 'CmdletBinding', 'cultureinfo', 'datetime', 'double', 'guid', 'hashtable', 'int', 'long'
         'Math', 'object', 'ordered', 'OutputType', 'Parameter', 'pscustomobject', 'ref', 'securestring', 'string', 'switch', 'uri'
         'ValidatePattern', 'ValidateSet'
-        'System.BitConverter', 'System.Collections.Generic.List', 'System.DateTimeKind', 'System.DateTimeOffset', 'System.Diagnostics.Stopwatch'
+        'System.BitConverter', 'System.Collections.Generic.List', 'System.DateTimeKind', 'System.DateTimeOffset', 'System.Diagnostics.Stopwatch', 'System.Exception'
         'System.Globalization.DateTimeStyles', 'System.InvalidOperationException', 'System.Management.Automation.ErrorRecord'
         'System.Net.NetworkCredential', 'System.OperationCanceledException', 'System.Security.Cryptography.SHA256'
         'System.Text.Encoding', 'System.TimeoutException', 'System.TimeZoneInfo'
     )
-    # Files that may run a script whose path is in a variable.
-    $mayRunFiles = 'Invoke-Check.ps1', 'Shared.psm1', 'Start-DailyHealth.ps1'
+    # The only lines that may run a script file, word for word.
+    $allowedCalls = @{
+        'Invoke-Check.ps1'      = '& $Path -Context $Context'
+        'Shared.psm1'           = '. $file.FullName'
+        'Start-DailyHealth.ps1' = '& (Join-Path $PSScriptRoot ''summary/Add-AiSummary.ps1'') -Context $context -Results $results'
+    }
+    # Methods that run something. They can also hide in "ForEach-Object Delete".
+    $riskyMethods = '^(\$|"|\()|^(Invoke|InvokeScript|InvokeReturnAsIs|InvokeWithContext|NewScriptBlock|Create|Delete|Start|Kill|ForEach)$'
 
     $tokens = $null
     $errors = $null
@@ -52,13 +58,13 @@ function Find-UnsafeCommand {
         $text = $command.Extent.Text
 
         if (-not $commandName) {
-            if ($Name -notin $mayRunFiles) { "$where runs a command chosen at run time: $text" }
+            if ($text -cne $allowedCalls[$Name]) { "$where runs a command chosen at run time: $text" }
         }
         elseif ($allowedInOneFile.ContainsKey($commandName)) {
             if ($Name -ne $allowedInOneFile[$commandName]) { "$where $commandName is not allowed in this file" }
             elseif ($commandName -eq 'Invoke-WebRequest') {
                 $parameters = @($command.CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] } | ForEach-Object ParameterName)
-                $permitted = 'Method', 'Uri', 'Authentication', 'Token', 'TimeoutSec', 'MaximumRedirection', 'SkipHttpErrorCheck', 'ErrorAction', 'Verbose', 'Debug'
+                $permitted = 'Method', 'Uri', 'Authentication', 'Token', 'TimeoutSec', 'OperationTimeoutSeconds', 'MaximumRedirection', 'SkipHttpErrorCheck', 'ErrorAction', 'Verbose', 'Debug'
                 if ($text -cnotmatch '-Method Get -Uri ' -or @($parameters | Where-Object { $_ -notin $permitted }) -or $text -match '\s@\w') {
                     "$where only a plain GET is allowed: $text"
                 }
@@ -66,6 +72,9 @@ function Find-UnsafeCommand {
             elseif ($commandName -eq 'az' -and $text -notmatch '^az account get-access-token --resource \$resources\[\$service\] --query accessToken --output tsv') {
                 "$where only 'az account get-access-token' is allowed: $text"
             }
+        }
+        elseif ($commandName -eq 'ForEach-Object' -and @($command.CommandElements | Select-Object -Skip 1 | Where-Object { $_.Extent.Text -match $riskyMethods })) {
+            "$where a method is not allowed here: $text"
         }
         elseif ($commandName -notin $allowed -and $commandName -notin $Known) {
             "$where $commandName is not in the list of read-only commands"
@@ -83,7 +92,7 @@ function Find-UnsafeCommand {
     }
 
     foreach ($call in $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true)) {
-        if ($call.Member.Extent.Text -match '^(\$|")|^(Invoke|InvokeScript|InvokeReturnAsIs|InvokeWithContext|Create|Delete|Start)$') {
+        if ($call.Member.Extent.Text -match $riskyMethods) {
             "${Name}:$($call.Extent.StartLineNumber) the method $($call.Member.Extent.Text) is not allowed"
         }
     }

@@ -95,4 +95,6 @@ if ($env:TF_BUILD) {
     Write-Host "##vso[task.uploadsummary]$reportPath"
     if ($critical) { Write-Host "##vso[task.logissue type=error]$headline" }
 }
-if ($FailOnCritical -and $critical) { exit 1 }
+# Always an explicit code. Otherwise the Azure CLI task would use the code of the last
+# command, and a failed sign-in for a check that is off would fail the run.
+exit ([int]($FailOnCritical -and $critical -gt 0))

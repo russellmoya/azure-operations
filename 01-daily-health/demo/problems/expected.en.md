@@ -83,6 +83,7 @@ Compared with 2027-01-11 05:10: 4 new, 5 still open, 1 solved.
 
 ### Booking API was slow to start, then answered in 0.6 s
 
+- Since: first seen 2027-01-12 05:10
 - Impact: The first visitor of the day waits a little.
 - Suggested action: Nothing to do. The "Always On" option avoids it, but can cost more.
 - [Open](https://booking.example.com/health)
@@ -103,6 +104,7 @@ Compared with 2027-01-11 05:10: 4 new, 5 still open, 1 solved.
 
 ### Secrets and certificates without an expiry date in kv-demo-web: 1
 
+- Since: first seen 2027-01-12 05:10
 - Impact: This check cannot warn you about them.
 - Suggested action: Add an expiry date to those that must be renewed.
 - [Open](https://portal.azure.com/#resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.KeyVault/vaults/kv-demo-web)

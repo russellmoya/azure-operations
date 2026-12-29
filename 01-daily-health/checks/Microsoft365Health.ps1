@@ -31,7 +31,7 @@ foreach ($service in $services) {
         Level  = $level
         Id     = "m365:$name"
         Text   = $text
-        Values = $name, $(if ($issues) { Get-Field $issues[0] 'title' } else { $status })
+        Values = $name, ((Get-Field ($issues | Select-Object -First 1) 'title') ?? $status)
         Since  = if ($issues) { Get-Field $issues[0] 'startDateTime' }
         Link   = 'https://admin.microsoft.com/#/servicehealth'
     }

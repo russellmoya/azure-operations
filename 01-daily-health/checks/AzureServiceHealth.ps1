@@ -30,11 +30,13 @@ foreach ($notice in Invoke-ReadOnlyRequest -Context $Context -Service Azure -Uri
         { $_ -in 'RCA', 'Billing' } { 'Information', 'Service.Advisory'; break }
         default { 'Attention', 'Service.Advisory' }
     }
+    $number = Get-Field $notice 'name' -Required
     $item = @{
         Level  = $level
-        Id     = "service:$(Get-Field $notice 'name' -Required)"
+        Id     = "service:$number"
         Text   = $text
-        Values = Get-Field $notice 'properties.title' -Required
+        # Azure hides the title of some security notices.
+        Values = (Get-Field $notice 'properties.title') ?? $number
         Since  = Get-Field $notice 'properties.impactStartTime'
         Link   = 'https://portal.azure.com/#view/Microsoft_Azure_Health/AzureHealthBrowseBlade/~/serviceIssues'
     }

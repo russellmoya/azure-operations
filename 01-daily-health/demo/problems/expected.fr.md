@@ -83,6 +83,7 @@ Comparé au 2027-01-11 05:10 : nouveaux : 4, toujours ouverts : 5, réglés : 1.
 
 ### Booking API a démarré lentement, puis a répondu en 0.6 s
 
+- Depuis : vu pour la première fois le 2027-01-12 05:10
 - Impact : Le premier visiteur de la journée attend un peu.
 - Action suggérée : Rien à faire. L'option « Always On » l'évite, mais peut coûter plus cher.
 - [Ouvrir](https://booking.example.com/health)
@@ -103,6 +104,7 @@ Comparé au 2027-01-11 05:10 : nouveaux : 4, toujours ouverts : 5, réglés : 1.
 
 ### Secrets et certificats sans date d'expiration dans kv-demo-web : 1
 
+- Depuis : vu pour la première fois le 2027-01-12 05:10
 - Impact : Cette vérification ne peut pas vous prévenir à leur sujet.
 - Action suggérée : Ajoutez une date d'expiration à ceux qui doivent être renouvelés.
 - [Ouvrir](https://portal.azure.com/#resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.KeyVault/vaults/kv-demo-web)
@@ -118,7 +120,7 @@ Comparé au 2027-01-11 05:10 : nouveaux : 4, toujours ouverts : 5, réglés : 1.
 | Santé des ressources | À regarder : 1 |
 | Adresses des applications | À regarder : 1 |
 | Alertes Azure Monitor | À regarder : 1 |
-| Santé des services Azure | Bien |
+| Santé des services Azure | Rien à signaler |
 | Sauvegardes | À regarder : 1 |
 | Dates d'expiration Key Vault | À regarder : 2 |
 | Identifiants des applications Entra | À regarder : 1 |

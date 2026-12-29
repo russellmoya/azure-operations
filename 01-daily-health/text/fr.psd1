@@ -26,7 +26,7 @@
     'Field.Impact'              = 'Impact :'
     'Field.Action'              = 'Action suggérée :'
     'Field.Link'                = 'Ouvrir'
-    'Result.Fine'               = 'Bien'
+    'Result.Fine'               = 'Rien à signaler'
     'Result.Items'              = 'À regarder : {0}'
     'Result.Failed'             = 'N''a pas pu se terminer'
     'Result.Off'                = 'Désactivée'
@@ -109,7 +109,7 @@
     # 3b. Santé des services Azure
     'Service.Issue.What'        = 'Problème Azure : {0}'
     'Service.Issue.Impact'      = 'Vos ressources dans la région touchée peuvent mal fonctionner.'
-    'Service.Issue.Action'      = 'Suivez les nouvelles de Microsoft. Évitez les déploiements jusqu''à la fin.'
+    'Service.Issue.Action'      = 'Suivez les mises à jour de Microsoft. Évitez les déploiements jusqu''à la fin.'
     'Service.Advisory.What'     = 'Avis Azure : {0}'
     'Service.Advisory.Impact'   = 'Un changement de Microsoft peut demander une action de votre part.'
     'Service.Advisory.Action'   = 'Lisez l''avis et notez sa date limite.'
@@ -183,7 +183,7 @@
     # 7. Microsoft 365
     'M365.Down.What'            = 'Interruption Microsoft 365 : {0}. {1}'
     'M365.Down.Impact'          = 'Les utilisateurs ne peuvent peut-être pas utiliser ce service.'
-    'M365.Down.Action'          = 'Prévenez les utilisateurs et suivez les nouvelles de Microsoft.'
+    'M365.Down.Action'          = 'Prévenez les utilisateurs et suivez les mises à jour de Microsoft.'
     'M365.Degraded.What'        = 'Problème Microsoft 365 : {0}. {1}'
     'M365.Degraded.Impact'      = 'Certains utilisateurs peuvent voir des erreurs ou des lenteurs.'
     'M365.Degraded.Action'      = 'Lisez les détails pour savoir si vos utilisateurs sont touchés.'

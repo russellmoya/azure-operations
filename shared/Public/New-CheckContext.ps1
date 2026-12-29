@@ -25,6 +25,7 @@ function New-CheckContext {
         DemoCalls     = @{}
         Tokens        = @{}
         Resources     = @{}
+        SilentHosts   = [System.Collections.Generic.List[string]]::new()
         OwnPipelineId = $OwnPipelineId
     }
 }

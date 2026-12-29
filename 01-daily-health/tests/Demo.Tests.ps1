@@ -38,6 +38,15 @@ Describe 'Demo' {
         $run.Report.Replace("`r", '') | Should -Be $expected.Replace("`r", '')
         Should -Invoke -ModuleName Shared Invoke-WebRequest -Times 0 -Exactly
     }
+    It '<Demo>: each item says since when, the impact, the action, and has a link' -ForEach ($examples | Where-Object Language -EQ 'en') {
+        $report = (Invoke-Start @{ Demo = $Demo }).Report
+        foreach ($item in ($report -split '(?m)^### ' | Select-Object -Skip 1)) {
+            $item | Should -Match '(?m)^- (Since|Planned for): \S'
+            $item | Should -Match '(?m)^- Impact: \S'
+            $item | Should -Match '(?m)^- Suggested action: \S'
+            $item | Should -Match '(?m)^- \[Open\]\(https://\S+\)'
+        }
+    }
     It '<Demo>: the run fails only if something is critical' -ForEach ($examples | Where-Object Language -EQ 'en') {
         (Invoke-Start @{ Demo = $Demo; FailOnCritical = $true }).Code | Should -Be ([int]$Critical)
         (Invoke-Start @{ Demo = $Demo }).Code | Should -Be 0
@@ -45,7 +54,7 @@ Describe 'Demo' {
     It 'can compare with its own state: nothing new, nothing solved' {
         $first = Invoke-Start @{ Demo = 'Problems' }
         $second = Invoke-Start @{ Demo = 'Problems'; PreviousState = $first.State }
-        $second.Report | Should -Match ': 0 new, 9 still open, 0 solved'
+        $second.Report | Should -Match ': 0 new, [1-9]\d* still open, 0 solved'
     }
     It 'says so when a check is off, and does not call its open item solved' {
         $settings = (Get-Content "$PSScriptRoot/../demo/settings.psd1" -Raw).Replace("'Backups'; Enabled = `$true", "'Backups'; Enabled = `$false")
@@ -61,7 +70,7 @@ Describe 'Demo' {
         $env:TF_BUILD = 'True'
         try { $run = Invoke-Start @{ Demo = 'Problems' } } finally { $env:TF_BUILD = $null }
         $run.Log | Should -Match '##vso\[task\.uploadsummary\].*daily-health\.md'
-        $run.Log | Should -Match '##vso\[task\.logissue type=error\]9 items need attention'
+        $run.Log | Should -Match '##vso\[task\.logissue type=error\]\d+ items need attention'
     }
 }
 
@@ -86,6 +95,73 @@ Describe 'A real run where nothing works' {
     }
     It 'shows no error message from outside' {
         $run.Log + $run.Report + (Get-Content $run.State -Raw) | Should -Not -Match 'jane'
+    }
+}
+
+Describe 'A real run where everything answers' {
+    BeforeAll {
+        # The sample answers come through the real network function this time.
+        $script:sampleAnswers = (Get-Content "$PSScriptRoot/../demo/common.json" -Raw | ConvertFrom-Json).replies
+        $script:sentRequests = [System.Collections.Generic.List[object]]::new()
+        Mock -ModuleName Shared Start-Sleep {}
+        Mock -ModuleName Shared Invoke-WebRequest {
+            $given = $PesterBoundParameters['Token']
+            $sentRequests.Add([pscustomobject]@{ Host = $Uri.Host; Method = "$Method"; Token = if ($given) { [System.Net.NetworkCredential]::new('', $given).Password } })
+            foreach ($entry in $sampleAnswers) {
+                if ($Uri.AbsoluteUri -like $entry.url) {
+                    $body = $entry.replies[0].PSObject.Properties['body']
+                    return [pscustomobject]@{ StatusCode = 200; Content = if ($body) { ConvertTo-Json $body.Value -Depth 20 } else { 'ok' }; Headers = @{} }
+                }
+            }
+            throw "No answer for $Uri"
+        }
+        InModuleScope Shared { function script:az { $global:LASTEXITCODE = 0; "for $($args[3])" } }
+        $settings = (Get-Content "$PSScriptRoot/../demo/settings.psd1" -Raw).Replace('00000000-0000-0000-0000-000000000000', '11111111-0000-0000-0000-000000000000')
+        Set-Content "$TestDrive/settings.psd1" $settings
+        $env:SYSTEM_ACCESSTOKEN = 'for this job'
+        try { $run = Invoke-Start @{ SettingsPath = "$TestDrive/settings.psd1" } } finally { $env:SYSTEM_ACCESSTOKEN = $null }
+    }
+    AfterAll { InModuleScope Shared { Remove-Item function:az } }
+
+    It 'runs every check completely' {
+        $run.Report | Should -Not -Match 'Check not completed'
+        [regex]::Matches($run.Log, '(?m)^Check \w+: Done').Count | Should -Be 9
+    }
+    It 'sends only GET, and gives each service its own token' {
+        $sentRequests.Method | Sort-Object -Unique | Should -Be 'Get'
+        $used = $sentRequests | ForEach-Object { "$($_.Host) <- $($_.Token)" } | Sort-Object -Unique
+        $used | Should -Be @(
+            'booking.example.com <- '
+            'dev.azure.com <- for this job'
+            'graph.microsoft.com <- for https://graph.microsoft.com'
+            'kv-demo-web.vault.azure.net <- for https://vault.azure.net'
+            'management.azure.com <- for https://management.azure.com/'
+            'shop.example.com <- '
+        )
+    }
+    It 'prints no token' { $run.Log + $run.Report + (Get-Content $run.State -Raw) | Should -Not -Match 'for this job|for https' }
+}
+
+Describe 'A real run where only one check is on' {
+    BeforeAll {
+        Mock -ModuleName Shared Start-Sleep {}
+        Mock -ModuleName Shared Invoke-WebRequest { [pscustomobject]@{ StatusCode = 200; Content = 'ok'; Headers = @{} } }
+        InModuleScope Shared { function script:az { $global:LASTEXITCODE = 1 } }
+        $settings = (Get-Content "$PSScriptRoot/../settings.psd1" -Raw).Replace('00000000-0000-0000-0000-000000000000', '11111111-0000-0000-0000-000000000000')
+        $settings = $settings.Replace('Enabled = $true', 'Enabled = $false').Replace("'AppAddresses'; Enabled = `$false", "'AppAddresses'; Enabled = `$true")
+        Set-Content "$TestDrive/settings.psd1" $settings
+        $run = Invoke-Start @{ SettingsPath = "$TestDrive/settings.psd1"; FailOnCritical = $true }
+    }
+    AfterAll { InModuleScope Shared { Remove-Item function:az } }
+
+    It 'does not fail because of a sign-in that no check needs' {
+        $run.Code | Should -Be 0
+        $run.Report | Should -Match '^\*\*Everything is fine\*\*'
+        $run.Report | Should -Match 'Checks turned off in the settings: Resource health, Azure Monitor alerts'
+    }
+    It 'sends no token to an app address' {
+        Should -Invoke -ModuleName Shared Invoke-WebRequest -Times 1 -Exactly -Scope Describe
+        Should -Invoke -ModuleName Shared Invoke-WebRequest -Times 0 -Exactly -Scope Describe -ParameterFilter { $PesterBoundParameters.ContainsKey('Token') }
     }
 }
 

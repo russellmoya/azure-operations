@@ -48,6 +48,10 @@ function Import-Setting {
             }
         }
 
+        foreach ($group in @($settings.Apps; $settings.Checks) | Group-Object { $_['Name'] } | Where-Object Count -GT 1) {
+            $errors.Add("The name $($group.Name) is used twice.")
+        }
+
         $files = @(Get-ChildItem -LiteralPath $ChecksFolder -Filter '*.ps1' | ForEach-Object BaseName)
         $listed = @($settings.Checks | ForEach-Object { $_['Name'] })
         foreach ($name in $files | Where-Object { $_ -notin $listed }) { $errors.Add("The check $name is not in the settings. Add it, on or off.") }

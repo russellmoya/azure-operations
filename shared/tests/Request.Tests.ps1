@@ -57,6 +57,20 @@ Describe 'Invoke-ReadOnlyRequest' {
         (Invoke-ReadOnlyRequest -Context $context -Service AzureDevOps -Uri 'https://dev.azure.com/o/p/_apis/x?a=1' -All).name | Should -Be 'a', 'b'
     }
 
+    It 'asks a silent service three times, then only once per request' {
+        $context = New-TestContext -Replies @{ url = '*'; replies = @(@{ status = 0; problem = 'Timeout' }) }
+        $null = Get-Reason { Invoke-ReadOnlyRequest -Context $context -Service Azure -Uri $url }
+        $context.DemoCalls['*'] | Should -Be 3
+        $null = Get-Reason { Invoke-ReadOnlyRequest -Context $context -Service Azure -Uri $url }
+        $context.DemoCalls['*'] | Should -Be 4
+    }
+
+    It 'asks only once for a group that cannot be read' {
+        $context = New-TestContext -Replies @{ url = '*'; replies = @(@{ status = 403 }) }
+        foreach ($i in 1..3) { Get-Reason { Get-GroupResource -Context $context -Group 'rg-test' } | Should -Be 'AccessDenied' }
+        $context.DemoCalls['*'] | Should -Be 1
+    }
+
     It 'does not follow endless pages' {
         $context = New-TestContext -Replies @{ url = '*'; replies = @(@{ status = 200; body = @{ value = @(); nextLink = $url } }) }
         Get-Reason { Invoke-ReadOnlyRequest -Context $context -Service Azure -Uri $url -All -MaxPages 3 } | Should -Be 'UnexpectedAnswer'
@@ -92,8 +106,8 @@ Describe 'Initialize-AccessToken' {
     AfterEach { $env:SYSTEM_ACCESSTOKEN = $saved }
 
     It 'keeps tokens protected and prints none' {
-        InModuleScope Shared { function script:az { $global:LASTEXITCODE = 0; 'fake-value-123' } }
-        $env:SYSTEM_ACCESSTOKEN = 'fake-value-456'
+        InModuleScope Shared { function script:az { $global:LASTEXITCODE = 0; 'fake-value' } }
+        $env:SYSTEM_ACCESSTOKEN = 'fake-value'
         $log = Initialize-AccessToken -Context $context 6>&1 | Out-String
         $context.Tokens.Count | Should -Be 4
         $context.Tokens.Values | ForEach-Object { $_ | Should -BeOfType securestring }
@@ -131,6 +145,16 @@ Describe 'Invoke-HttpGet, with a web server on this computer' {
                 if ($path -eq '/redirect') { $call.Response.StatusCode = 302; $call.Response.RedirectLocation = '/method' }
                 if ($path -eq '/error') { $call.Response.StatusCode = 500 }
                 if ($path -eq '/slow') { Start-Sleep -Seconds 2 }
+                if ($path -eq '/stall') {
+                    # Starts an answer, then goes silent before the end.
+                    $call.Response.ContentLength64 = 1000
+                    $call.Response.OutputStream.Write([byte[]](65, 65, 65), 0, 3)
+                    $call.Response.OutputStream.Flush()
+                    Start-Sleep -Seconds 3
+                    $call.Response.Abort()
+                    $waiting = $listener.GetContextAsync()
+                    continue
+                }
                 try {
                     $bytes = [System.Text.Encoding]::UTF8.GetBytes($call.Request.HttpMethod)
                     $call.Response.ContentType = 'text/plain'
@@ -161,6 +185,15 @@ Describe 'Invoke-HttpGet, with a web server on this computer' {
     It 'does not follow a redirect by default' { (Get-Page '/redirect').Status | Should -Be 302 }
     It 'follows a redirect when asked' { (Get-Page '/redirect' @{ MaximumRedirection = 5 }).Status | Should -Be 200 }
     It 'reports a time-out' { (Get-Page '/slow' @{ TimeoutSec = 1 }).Problem | Should -Be 'Timeout' }
+    It 'does not wait for an answer that stops halfway' {
+        $watch = [System.Diagnostics.Stopwatch]::StartNew()
+        (Get-Page '/stall' @{ TimeoutSec = 1 }).Problem | Should -Be 'Timeout'
+        $watch.Elapsed.TotalSeconds | Should -BeLessThan 2.5
+    }
+    It 'accepts a header that is missing, even in strict mode' {
+        Set-StrictMode -Version Latest
+        (Get-Page '/method').Headers['x-ms-continuationtoken'] | Should -BeNullOrEmpty
+    }
     It 'reports an address that does not answer' {
         $reply = InModuleScope Shared -Parameters @{ c = $context } { Invoke-HttpGet -Context $c -Uri 'http://localhost:1/' -TimeoutSec 5 }
         $reply.Problem | Should -Not -BeNullOrEmpty

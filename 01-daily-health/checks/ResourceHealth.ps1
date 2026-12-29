@@ -56,5 +56,5 @@ foreach ($group in $Context.Settings.ResourceGroups) {
 }
 
 if ($silent) {
-    New-ReportItem -Context $Context -Check $check -Level Information -Id 'resource:no-signal' -Text 'Resource.NoSignal' -Values $silent, $total
+    New-ReportItem -Context $Context -Check $check -Level Information -Id 'resource:no-signal' -Text 'Resource.NoSignal' -Values $silent, $total -Link 'https://portal.azure.com/#browse/resourcegroups'
 }

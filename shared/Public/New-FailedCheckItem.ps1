@@ -29,6 +29,15 @@ function New-FailedCheckItem {
     if ($detail) { $because = "$because ($detail)" }
     $values = $name, $because, (Get-Text -Context $Context -Key "Fix.$reason")
 
+    if (-not $Link) {
+        # Nothing precise to open: show the public status page of the service.
+        $Link = switch -Regex ($detail) {
+            'graph' { 'https://status.cloud.microsoft/'; break }
+            'dev\.azure|visualstudio|AzureDevOps' { 'https://status.dev.azure.com/'; break }
+            default { 'https://azure.status.microsoft/' }
+        }
+    }
+
     $id = if ($Target) { "cannot-run:${Check}:$Target" } else { "cannot-run:$Check" }
     $item = New-ReportItem -Context $Context -Check $Check -Level Critical -Id $id -Text 'CannotRun' -Values $values -Link $Link
     $item.CannotRun = $true

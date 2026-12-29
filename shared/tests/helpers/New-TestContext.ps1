@@ -34,12 +34,12 @@ function New-TestContext {
 }
 
 function New-PreviousState {
-    param([object[]] $Items = @(), [string] $Date = '2027-01-11T10:10:00Z')
+    param([object[]] $Items = @(), [string] $Date = '2027-01-11T10:10:00Z', [hashtable] $Checks = @{ Backups = $Date; Pipelines = $Date })
     $defaults = @{ check = 'Backups'; level = 'Critical'; what = 'Old item'; since = $null; firstSeen = $Date; cannotRun = $false }
     $list = foreach ($item in $Items) {
         $copy = $defaults.Clone()
         foreach ($key in $item.Keys) { $copy[$key] = $item[$key] }
         [pscustomobject]$copy
     }
-    [pscustomobject]@{ version = 1; date = $Date; items = @($list) }
+    [pscustomobject]@{ version = 1; date = $Date; checks = [pscustomobject]$Checks; items = @($list) }
 }

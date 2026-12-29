@@ -52,5 +52,5 @@ foreach ($app in Invoke-ReadOnlyRequest -Context $Context -Service Graph -Uri 'h
 }
 
 if ($old) {
-    New-ReportItem -Context $Context -Check $check -Level Information -Id 'entra:old' -Text 'Entra.Old' -Values $old
+    New-ReportItem -Context $Context -Check $check -Level Information -Id 'entra:old' -Text 'Entra.Old' -Values $old -Link 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade'
 }

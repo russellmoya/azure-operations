@@ -158,6 +158,11 @@ Describe 'AzureServiceHealth' {
     ) {
         Get-Shape (Get-CheckResult AzureServiceHealth (New-Reply $address @{ value = @(New-Notice $Type) })) | Should -Be 'Done', $Expected
     }
+    It 'shows the number when Azure hides the title of a security notice' {
+        $notice = New-Notice SecurityAdvisory
+        $notice.properties.title = $null
+        Get-Shape (Get-CheckResult AzureServiceHealth (New-Reply $address @{ value = @($notice) })) | Should -Be 'Done', 'Attention: Azure advice: ABC-123'
+    }
     It '<Case>: <Count> item(s)' -ForEach @(
         @{ Case = 'a problem in another region'; Notice = @{ Regions = @('West Europe') }; Count = 0 }
         @{ Case = 'a global problem'; Notice = @{ Regions = @('Global') }; Count = 1 }
@@ -194,10 +199,10 @@ Describe 'Backups' {
         Get-Shape (Get-BackupResult $list) | Should -Be (@('Done') + $Expected)
     }
     It 'keeps an open failure until a backup succeeds, even after 24 hours' {
-        $state = New-PreviousState @{ id = 'backup:rsv-1:azureiaasvm/vm-1'; since = '2027-01-09T02:00:00Z' }
+        $state = New-PreviousState @{ id = "backup:$group/providers/microsoft.recoveryservices/vaults/rsv-1:azureiaasvm/vm-1".ToLowerInvariant(); since = '2027-01-09T02:00:00Z' }
         $result = Get-BackupResult (New-Job 'Failed' '2027-01-09T02:00:00Z') @{ PreviousState = $state }
         Get-Shape $result | Should -Be 'Done', 'Critical: Backup failed: vm-1, in rsv-1'
-        $result.Items[0].Id | Should -Be 'backup:rsv-1:azureiaasvm/vm-1'
+        $result.Items[0].Id | Should -Be $state.items[0].id
     }
     It 'shows the first failure of the series' {
         $jobs = (New-Job Completed '2027-01-11T11:00:00Z'), (New-Job Failed '2027-01-11T15:00:00Z'), (New-Job Failed '2027-01-12T02:00:00Z')
@@ -386,6 +391,9 @@ Describe 'Microsoft365Health' {
     It 'follows only the chosen services' {
         $services = (New-M365Service serviceInterruption), (New-M365Service serviceOperational incident 'Microsoft Teams')
         Get-Shape (Get-M365Result $services 'Microsoft Teams') | Should -Be 'Done'
+    }
+    It 'shows the state when Microsoft gives no title' {
+        Get-Shape (Get-M365Result @{ service = 'Microsoft Teams'; status = 'investigating'; issues = @() }) | Should -Be 'Done', 'Attention: Microsoft 365 problem: Microsoft Teams. investigating'
     }
     It 'is critical when a chosen service does not exist, or when the list is empty' {
         (Get-M365Result (New-M365Service serviceOperational) 'Exchnage').Status | Should -Be 'Failed'

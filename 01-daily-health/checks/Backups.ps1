@@ -22,7 +22,7 @@ foreach ($group in $Context.Settings.ResourceGroups) {
     }
 }
 if (-not $vaults -and $allGroupsRead) {
-    New-ReportItem -Context $Context -Check $check -Level Information -Id 'backup:no-vault' -Text 'Backup.NoVault'
+    New-ReportItem -Context $Context -Check $check -Level Information -Id 'backup:no-vault' -Text 'Backup.NoVault' -Link 'https://portal.azure.com/#browse/Microsoft.RecoveryServices%2Fvaults'
 }
 
 foreach ($vault in $vaults) {
@@ -63,13 +63,13 @@ foreach ($vault in $vaults) {
         }
 
         if (-not $jobs) {
-            New-ReportItem -Context $Context -Check $check -Level Information -Id "backup:$($vault.name):no-job" -Text 'Backup.NoJob' -Values $vault.name -Link $link
+            New-ReportItem -Context $Context -Check $check -Level Information -Id "backup:$($vault.id):no-job" -Text 'Backup.NoJob' -Values $vault.name -Link $link
         }
 
         foreach ($protected in $jobs | Group-Object Key) {
             $history = @($protected.Group | Sort-Object Start)
             $last = $history[-1]
-            $item = @{ Id = "backup:$($vault.name):$($protected.Name)"; Link = $link; Since = $last.Start; Values = $last.Name, $vault.name }
+            $item = @{ Id = "backup:$($vault.id):$($protected.Name)"; Link = $link; Since = $last.Start; Values = $last.Name, $vault.name }
             if ($last.Result -eq 'Failed') {
                 # "Since" is the first failure after the last good backup.
                 for ($i = $history.Count - 1; $i -ge 0 -and $history[$i].Result -eq 'Failed'; $i--) { $item.Since = $history[$i].Start }
