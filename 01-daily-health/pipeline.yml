@@ -33,7 +33,8 @@ jobs:
         fetchDepth: 1
         persistCredentials: false
 
-      # There is nothing to download on the first run: a warning is normal that day.
+      # Until a first report exists, this step shows the error "No builds currently exist" or
+      # "Artifact daily-health was not found". This is normal, and the run continues.
       - task: DownloadPipelineArtifact@2
         displayName: Get the previous report
         continueOnError: true
@@ -68,7 +69,8 @@ jobs:
 
       - task: PublishPipelineArtifact@1
         displayName: Keep the report for tomorrow
-        condition: succeededOrFailed()
+        # The script says when a report exists. Without one, this step is skipped.
+        condition: and(succeededOrFailed(), eq(variables['ReportWritten'], 'true'))
         inputs:
           targetPath: $(Build.ArtifactStagingDirectory)/daily-health
           artifact: daily-health

@@ -51,8 +51,15 @@ else {
     if (-not $PreviousState) { $PreviousState = Join-Path $OutputFolder 'state.json' }
 }
 
-$settings = Import-Setting -Path $SettingsPath -ChecksFolder $checksFolder -AllowExample:([bool]$Demo)
+$settings = Import-Setting -Path $SettingsPath -ChecksFolder $checksFolder
 if ($Language) { $settings.Language = $Language }
+
+# Azure DevOps tells the pipeline its own organisation and project. They are used if the settings give none.
+$devOps = $settings.AzureDevOps
+if (-not $devOps['OrganizationUrl'] -and -not $devOps['Project']) {
+    $devOps['OrganizationUrl'] = $env:SYSTEM_COLLECTIONURI
+    $devOps['Project'] = $env:SYSTEM_TEAMPROJECT
+}
 
 $previous = Import-PreviousState -Path $PreviousState
 if ($Demo -and $previous) {
@@ -93,6 +100,8 @@ Write-Host "Report: $reportPath"
 if ($env:TF_BUILD) {
     # Shows the report on the page of the run. The log itself only gets the conclusion.
     Write-Host "##vso[task.uploadsummary]$reportPath"
+    # The next step keeps the report for tomorrow, but only if there is one.
+    Write-Host '##vso[task.setvariable variable=ReportWritten]true'
     if ($critical) { Write-Host "##vso[task.logissue type=error]$headline" }
 }
 # Always an explicit code. Otherwise the Azure CLI task would use the code of the last

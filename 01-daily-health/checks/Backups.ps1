@@ -6,7 +6,7 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'Backups'
-if (-not $Context.Settings.ResourceGroups) { Stop-Check -Reason NothingConfigured }
+Assert-Setting -Context $Context -Name SubscriptionId, ResourceGroups
 
 $recovery = 'Microsoft.RecoveryServices/vaults'
 $protection = 'Microsoft.DataProtection/backupVaults'

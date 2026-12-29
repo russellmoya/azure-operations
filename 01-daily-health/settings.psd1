@@ -1,4 +1,7 @@
 # The only settings file of the daily health report. No secret goes here.
+#
+# Complete SubscriptionId, ResourceGroups and Apps. While one of them is empty, the checks
+# that need it are critical, and the others still run.
 @{
     # Language of the report: 'en' or 'fr'
     Language       = 'en'
@@ -6,22 +9,36 @@
     # Time zone of the dates in the report. Montreal uses America/Toronto.
     TimeZone       = 'America/Toronto'
 
-    # Replace the example values below with yours.
-    SubscriptionId = '00000000-0000-0000-0000-000000000000'
-    ResourceGroups = @('rg-example-web', 'rg-example-data')
+    # Example: '11111111-2222-3333-4444-555555555555'
+    SubscriptionId = '6cbb2a18-5cae-4325-953a-9532011fc710'
+
+    # A group that does not exist is critical. After their first deployment, add
+    # 'rg-rental-preprod' and 'rg-claims-preprod'.
+    ResourceGroups = @('rg-lms-preprod', 'rg-ticketing-preprod')
 
     # Azure problems in other regions are ignored. Empty list = every region.
-    Regions        = @('canadacentral', 'canadaeast')
+    # LMS is in the two Canadian regions, ticketing in West US 2.
+    Regions        = @('canadacentral', 'canadaeast', 'westus2')
 
-    # MaxSeconds and ExpectedStatus are optional for each app.
+    # One line per app. MaxSeconds and ExpectedStatus are optional, such as: MaxSeconds = 1.5; ExpectedStatus = 204
+    # For an API, use its /health page: it never wakes the database, which costs money while it is awake.
     Apps           = @(
-        @{ Name = 'Example site'; Address = 'https://www.example.com/' }
-        # @{ Name = 'Example API'; Address = 'https://api.example.com/health'; MaxSeconds = 1.5; ExpectedStatus = 204 }
+        @{ Name = 'LMS website'; Address = 'https://app-inspirsa-lms-web-preprod.azurewebsites.net/' }
+        @{ Name = 'LMS API'; Address = 'https://app-inspirsa-lms-api-preprod.azurewebsites.net/health' }
+        # Azure added the letters. They may change if the apps are deleted and created again.
+        @{ Name = 'Ticketing website'; Address = 'https://app-ticketing-portal-preprod-d8cpa3bqfvbuf4dn.westus2-01.azurewebsites.net/' }
+        @{ Name = 'Ticketing API'; Address = 'https://app-ticketing-api-preprod-gec3b3fpabb6andc.westus2-01.azurewebsites.net/health' }
+
+        # After the first deployment of the rental platform:
+        # @{ Name = 'Rental website'; Address = 'https://app-inspirsa-rental-portal-preprod.azurewebsites.net/' }
+        # @{ Name = 'Rental API'; Address = 'https://app-inspirsa-rental-api-preprod.azurewebsites.net/health' }
     )
 
+    # Empty = the project of the pipeline that runs this report. On your computer, both are needed.
+    # Example: 'https://dev.azure.com/my-organisation' and 'my-project'
     AzureDevOps    = @{
-        OrganizationUrl = 'https://dev.azure.com/example'
-        Project         = 'example'
+        OrganizationUrl = ''
+        Project         = ''
         # Names of pipelines to leave out. This report always leaves itself out.
         Ignore          = @()
     }

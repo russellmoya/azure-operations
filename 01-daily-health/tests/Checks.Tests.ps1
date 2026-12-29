@@ -42,9 +42,25 @@ Describe 'Every check' {
         $result.Status | Should -Be 'Failed'
         $result.Items[0].Action | Should -Match 'not in the expected format'
     }
-    It '<_> is critical when the settings give it nothing to check' -ForEach 'ResourceHealth', 'Backups', 'KeyVaultExpirations', 'AppAddresses' {
-        $result = Get-CheckResult $_ @() @{ Settings = @{ ResourceGroups = @(); Apps = @() } }
+    It '<Check> is critical when its settings are empty, and names them' -ForEach @(
+        @{ Check = 'ResourceHealth'; Missing = 'SubscriptionId, ResourceGroups' }
+        @{ Check = 'AppAddresses'; Missing = 'Apps' }
+        @{ Check = 'AzureAlerts'; Missing = 'SubscriptionId' }
+        @{ Check = 'AzureServiceHealth'; Missing = 'SubscriptionId' }
+        @{ Check = 'Backups'; Missing = 'SubscriptionId, ResourceGroups' }
+        @{ Check = 'KeyVaultExpirations'; Missing = 'SubscriptionId, ResourceGroups' }
+        @{ Check = 'Pipelines'; Missing = 'AzureDevOps.OrganizationUrl, AzureDevOps.Project' }
+    ) {
+        $empty = @{ SubscriptionId = ''; ResourceGroups = @(); Apps = @(); AzureDevOps = @{ OrganizationUrl = ''; Project = '' } }
+        $result = Get-CheckResult $Check @() @{ Settings = $empty }
         $result.Status | Should -Be 'Failed'
+        $result.Items.Count | Should -Be 1
+        $result.Items[0].Level | Should -Be 'Critical'
+        $result.Items[0].Action | Should -Be "A value is missing in the settings ($Missing). Complete the settings, or turn this check off."
+    }
+    It 'names only the setting that is empty' {
+        $result = Get-CheckResult Backups @() @{ Settings = @{ SubscriptionId = '' } }
+        $result.Items[0].Action | Should -Match '\(SubscriptionId\)'
     }
 }
 

@@ -6,6 +6,8 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'Pipelines'
+Assert-Setting -Context $Context -Name AzureDevOps.OrganizationUrl, AzureDevOps.Project
+
 $devOps = $Context.Settings.AzureDevOps
 $base = "$($devOps.OrganizationUrl.TrimEnd('/'))/$([uri]::EscapeDataString($devOps.Project))"
 
