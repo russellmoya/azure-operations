@@ -77,7 +77,7 @@ it cannot delete an account or open a blocked one.
 | Only what was approved | The keys of the plan name the person, the account, the step and the group |
 | A person missing from the file is not a departure | Only a last day is. A cut file removes nobody |
 | A blocked account is never opened again | Otherwise the next file would undo an urgent departure |
-| No answer means stop | An empty list of roles means "no access", not "no administrator" |
+| No answer means stop | An empty list of roles means "no access", not "no administrator". One exception, for a plan that can never be applied: see [Limits](#limits) |
 
 The prefix, the two limits and the name of the environment are in
 [the code](functions/Get-SafetyRule.ps1), not in the settings.
@@ -124,7 +124,8 @@ Do steps 1 to 4 **before** the first run with "apply".
 
 1. **Groups and settings.** Create the groups in Entra ID, with names that start with `lab-`. Give the
    licence to the licence group. Complete [settings.psd1](settings.psd1). While a value is empty,
-   nothing runs.
+   nothing runs. You can already read a plan with your own sign-in: `az login`, then
+   `./02-employee-lifecycle/Start-EmployeeLifecycle.ps1`. It changes nothing, and the vault can come later.
 2. **Key Vault** for the passes, with the permission model "Azure role-based access control". Give *Key
    Vault Secrets User* only to the person who hands the pass over on the first day. In Entra ID, turn on
    *Temporary Access Pass*, and allow the number of minutes of the settings.
@@ -174,17 +175,18 @@ Open a terminal in this repository. Everything works without a network.
 | 1:20 | `./02-employee-lifecycle/Start-EmployeeLifecycle.ps1 -Demo UrgentDeparture -Apply` | "One person leaves now. Block and close the sessions first, everything else after. The next HR file cannot open this account again." |
 | 1:40 | Show [Send-Change.ps1](functions/Send-Change.ps1) and [pipeline.yml](pipeline.yml) | "All changes go through one door that checks the rules again. The real lock is outside the code: an approval on the connection, because a branch can change a script." |
 
-If someone asks "is it in production?": no. Reading was tried on a real test tenant. Changes were only
-tested with an invented tenant and a fake network.
+If someone asks "is it in production?": no. A plan was made on a real test tenant, reading only. Changes
+were only tested with an invented tenant and a fake network.
 
 ## Limits
 
-- It has never changed a real tenant. Tried on a real one, reading only: the sign-in, the domain, the
-  licences, the accounts, the active roles, and the stop when a group does not exist.
+- It has never changed a real tenant. A plan with two arrivals was made on a real one, reading only.
+  Departures, role changes, the comparison and the pipeline were tested with invented data only.
 - To check first in the pipeline: that the job token can read the checks of the environment. If it
   cannot, the script changes nothing and says so.
-- With your own sign-in (`az login`), a plan stops if the tenant has Entra ID P2: Microsoft does not let the
-  Azure CLI read eligible roles. Make the plan in the pipeline.
+- With your own sign-in (`az login`), Microsoft does not let the Azure CLI read eligible administrators. If
+  the tenant has Entra ID P2, the plan says so, writes no `plan.json`, and can never be applied. The weekly
+  comparison cannot run in this case: use the pipeline.
 - Not seen: roles that a person can activate in Azure or through a group (PIM), subscriptions that are
   not in the settings, owners of a group that can hold a role, and apps given directly to a person.
 - Groups with their own rule, from the local directory, or mailing lists: the report lists them, a person

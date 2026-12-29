@@ -6,6 +6,7 @@
 
     # Conclusion. {0} départs, {1} changements de poste, {2} arrivées, {3} refusés, {4} problèmes, {5} raison
     'Headline.Plan'                   = 'Rien n''a été changé. Plan à approuver : départs {0}, changements de poste {1}, arrivées {2}. À faire par une personne : {3}'
+    'Headline.LocalPlan'              = 'Rien n''a été changé. Plan à lire, pas à appliquer : départs {0}, changements de poste {1}, arrivées {2}. À faire par une personne : {3}. LES ADMINISTRATEURS ÉLIGIBLES N''ONT PAS ÉTÉ VÉRIFIÉS'
     'Headline.Done'                   = 'Terminé : départs {0}, changements de poste {1}, arrivées {2}. À faire par une personne : {3}'
     'Headline.StillOpen'              = 'Terminé : départs {0}, changements de poste {1}, arrivées {2}. MAIS UNE PERSONNE PARTIE PEUT ENCORE SE CONNECTER : voir la partie à faire par une personne'
     'Headline.Nothing'                = 'Rien à changer. À faire par une personne : {3}'
@@ -76,6 +77,7 @@
     'Headline.One'                    = '1 point demande votre attention'
     'Headline.Many'                   = '{0} points demandent votre attention'
     'Report.Date'                     = 'Rapport du {0} ({1}).'
+    'Report.EligibleUnknown'          = 'Fait sur un ordinateur, avec Azure CLI. Microsoft ne lui permet pas de lire qui peut activer un rôle d''administrateur : une telle personne peut donc être dans ce plan. Seul un plan du pipeline peut être approuvé et appliqué.'
     'Report.NoPrevious'               = 'Il montre l''état à ce moment précis. Il ne change rien.'
     'Report.Checks'                   = 'Vérifications'
     'Report.TableHeader'              = '| Vérification | Résultat |'

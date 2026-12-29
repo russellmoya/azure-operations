@@ -132,6 +132,7 @@ Describe 'The door' {
         @{ Case = 'a text instead of true'; Change = { $context.CanChange = 'true' }; Why = 'CanChange' }
         @{ Case = 'an administrator'; Change = { $person.IsAdministrator = $true }; Why = 'Administrator' }
         @{ Case = 'administrator not checked'; Change = { $person.IsAdministrator = $null }; Why = 'Administrator' }
+        @{ Case = 'eligible administrators not checked'; Change = { $context.EligibleUnknown = $true }; Why = 'Administrator' }
         @{ Case = 'a name without lab-'; Change = { $person.Account.Login = 'E1007@demo.example' }; Why = 'Account' }
         @{ Case = 'the account of somebody else'; Change = { $person.Account.Login = 'lab-E1001@demo.example' }; Why = 'Account' }
         @{ Case = 'an id that is not one'; Change = { $person.Account.Id = '../users' }; Why = 'Account' }

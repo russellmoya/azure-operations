@@ -15,7 +15,14 @@ function Get-RoleHolder {
         # Eligible roles exist only with Entra ID P2 or Governance. Without them, this question is refused.
         $plans = @(Invoke-ReadOnlyRequest -Context $Context -Service Graph -Uri "$base/subscribedSkus" -All | ForEach-Object { $_.servicePlans } | ForEach-Object { $_.servicePlanName })
         if ($plans -match 'AAD_PREMIUM_P2|GOVERNANCE') {
-            $holders += @(Invoke-ReadOnlyRequest -Context $Context -Service Graph -Uri "$base/roleManagement/directory/roleEligibilityScheduleInstances" -All)
+            try {
+                $holders += @(Invoke-ReadOnlyRequest -Context $Context -Service Graph -Uri "$base/roleManagement/directory/roleEligibilityScheduleInstances" -All)
+            }
+            catch {
+                # Microsoft does not let the Azure CLI of a person read this list. The report says so, and the door stays closed.
+                if (-not $Context.IsLocalPlan -or $_.Exception.Data['Reason'] -ne 'AccessDenied') { throw }
+                $Context.EligibleUnknown = $true
+            }
         }
         $Context.Resources['RoleHolders'] = @($holders | ForEach-Object { Get-Field $_ 'principalId' -Required } | Sort-Object -Unique)
     }

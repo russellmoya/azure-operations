@@ -131,7 +131,11 @@ mean the same thing.
 Checked in the documentation: every address, method and permission, the `/$ref` warning, the 30 days
 of the mailbox, the values of a pass, the list of checks of an environment.
 
-Not possible to check without a tenant:
+Found on a real test tenant, reading only: Microsoft does not let the Azure CLI of a person read eligible
+administrators. So a plan made on a computer says that they were not checked, writes no `plan.json`, and the
+door stays closed. In the pipeline, and in the comparison, a missing list still stops the run.
+
+Not checked yet:
 
 - Whether the token of the job may read the checks of the environment. If not, nothing changes.
 - How long Entra ID needs before a new account can join a group. The tool waits and tries again.

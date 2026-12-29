@@ -21,6 +21,10 @@ function ConvertTo-PlanReport {
         $lines.Add($Stop)
         return ($lines -join "`n") + "`n"
     }
+    if ($Context.EligibleUnknown) {
+        $lines.Add('')
+        $lines.Add((Get-Text -Context $Context -Key 'Report.EligibleUnknown'))
+    }
 
     foreach ($kind in 'Departure', 'RoleChange', 'Arrival') {
         $people = @($Plan.People | Where-Object Kind -EQ $kind)

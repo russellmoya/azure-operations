@@ -12,7 +12,7 @@
 .EXAMPLE
     ./Start-EmployeeLifecycle.ps1
     Shows the plan with settings.psd1, employees.csv and the sign-in of the Azure CLI. Changes nothing.
-    If the tenant has Entra ID P2, use the pipeline: the Azure CLI cannot read eligible roles.
+    If the tenant has Entra ID P2, this plan is only to read: the Azure CLI cannot see eligible administrators.
 .PARAMETER Apply
     Makes the changes. Works only in the pipeline, in the approval environment, with -ApprovedPlan.
 .PARAMETER Urgent
@@ -60,6 +60,7 @@ if (-not $Apply) { $WhatIfPreference = $true }
 $isReal = $PSCmdlet.ShouldProcess((Get-Text -Context $context -Key 'Run.Target'), (Get-Text -Context $context -Key 'Run.Action')) -and $Apply
 # From here, PowerShell must not print "What if" by itself: it would show whole objects, names included.
 $WhatIfPreference = $false
+$context.IsLocalPlan = -not $isReal -and -not $env:TF_BUILD
 
 $plan = $null
 $stop = ''
@@ -99,7 +100,7 @@ if ($Demo -and $context.CanChange) {
 }
 
 $reportPath = Write-ReportFile -Folder $OutputFolder -Name 'employee-lifecycle.md' -Content $report
-if (-not $context.CanChange -and -not $stop) {
+if (-not $context.CanChange -and -not $context.EligibleUnknown -and -not $stop) {
     # This is what a person approves: people by number, steps and targets. No name, no secret.
     $approval = [ordered]@{ run = [string]$env:BUILD_BUILDID; task = $task; made = $context.Now; keys = $keys }
     $null = Write-ReportFile -Folder $OutputFolder -Name 'plan.json' -Content (ConvertTo-Json $approval)

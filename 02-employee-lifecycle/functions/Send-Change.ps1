@@ -24,7 +24,7 @@ function Send-Change {
     $groups = if ($Person.Access) { @($Person.Access.Groups | Where-Object Kind -EQ 'Direct' | ForEach-Object Id) } else { @() }
 
     $refused = if ($Context.CanChange -isnot [bool] -or -not $Context.CanChange) { 'CanChange' }
-    elseif ($Person.IsAdministrator -isnot [bool] -or $Person.IsAdministrator) { 'Administrator' }
+    elseif ($Context.EligibleUnknown -or $Person.IsAdministrator -isnot [bool] -or $Person.IsAdministrator) { 'Administrator' }
     elseif (-not $isNew -and ($id -notmatch $guid -or $Person.Account.Login -ne $login)) { 'Account' }
     elseif ($Step.Name -eq 'AddGroup' -and $Step.Target -notin $Context.Resources['GroupIds']) { 'Group' }
     elseif ($Step.Name -in 'RemoveGroup', 'RemoveLicenceGroup' -and $Step.Target -notin $groups) { 'Group' }

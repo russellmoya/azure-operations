@@ -79,6 +79,7 @@ Describe 'A real run, with a fake network' {
             $script:sent = [System.Collections.Generic.List[string]]::new()
             $script:bodies = [System.Collections.Generic.List[string]]::new()
             $script:passes = [System.Collections.Generic.List[string]]::new()
+            $script:closed = 'nothing'
             $script:checks = @(@{ type = @{ id = '8c6f20a7-a545-4486-9777-f762fafe0d4d' }; resource = @{ type = 'environment'; id = '7' } })
             $env:TF_BUILD = 'True'
             $env:ENVIRONMENT_NAME = 'operations-approval'
@@ -94,6 +95,7 @@ Describe 'A real run, with a fake network' {
             "$($run.Folder)/plan.json"
         }
         Mock -ModuleName Shared Invoke-WebRequest {
+            if ($Uri.AbsolutePath -like $closed) { return [pscustomobject]@{ StatusCode = 403; Content = '{}'; Headers = @{} } }
             if ($Uri.Host -eq 'dev.azure.com') { $content = ConvertTo-Json @{ value = @($checks) } -Depth 5 }
             else { $content = (& (Get-Module Shared) { Get-DemoReply -Context $args[0] -Uri $args[1] } $fake $Uri).Content }
             [pscustomobject]@{ StatusCode = 200; Content = $content; Headers = @{} }
@@ -137,6 +139,35 @@ Describe 'A real run, with a fake network' {
         $run.Report | Should -Match 'only in the environment operations-approval'
         $run.Code | Should -Be 1
         InModuleScope Shared { $azCalls } | Should -Be 0
+    }
+    It 'on a computer, a plan without the eligible administrators says so, and can never be approved' {
+        $script:closed = '*/roleEligibilityScheduleInstances'
+        $env:TF_BUILD = $null
+        $run = Invoke-Script Start-EmployeeLifecycle $files
+        $run.Report | Should -Match '^\*\*Nothing was changed\. Plan to read, not to apply: departures 1, role changes 1, arrivals 1.*ELIGIBLE ADMINISTRATORS WERE NOT CHECKED\*\*'
+        $run.Report | Should -Match 'Only a plan of the pipeline can be approved'
+        $run.Code | Should -Be 0
+        "$($run.Folder)/plan.json" | Should -Not -Exist
+        $sent | Should -BeNullOrEmpty
+    }
+    It 'on a computer, the list of active administrators is still needed' {
+        $script:closed = '*/roleAssignments'
+        $env:TF_BUILD = $null
+        $run = Invoke-Script Start-EmployeeLifecycle $files
+        $run.Report | Should -Match '^\*\*STOPPED, nothing was changed\. Access was refused'
+        $run.Code | Should -Be 1
+    }
+    It 'in the pipeline, no plan, no change and no comparison without the eligible administrators' {
+        $plan = Get-ApprovedFile
+        $script:closed = '*/roleEligibilityScheduleInstances'
+        foreach ($options in $files, ($files + @{ Apply = $true; ApprovedPlan = $plan })) {
+            $run = Invoke-Script Start-EmployeeLifecycle $options
+            $run.Report | Should -Match '^\*\*STOPPED, nothing was changed\. Access was refused'
+            $run.Code | Should -Be 1
+            "$($run.Folder)/plan.json" | Should -Not -Exist
+        }
+        (Invoke-Script Start-WeeklyComparison $files).Report | Should -Match '4 items need attention'
+        $sent | Should -BeNullOrEmpty
     }
     It 'changes nothing: <Case>' -ForEach @(
         @{ Case = 'the environment has no approval'; Change = { $script:checks = @() }; Message = 'no active approval' }

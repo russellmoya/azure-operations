@@ -26,7 +26,8 @@ function Get-PlanHeadline {
     elseif ($Context.CanChange -and ($refused | Where-Object StillOpen)) { 'Headline.StillOpen' }
     else {
         $isBad = $false
-        if (-not ($steps | Where-Object IsChange)) { 'Headline.Nothing' } elseif ($Context.CanChange) { 'Headline.Done' } else { 'Headline.Plan' }
+        if ($Context.EligibleUnknown) { 'Headline.LocalPlan' }
+        elseif (-not ($steps | Where-Object IsChange)) { 'Headline.Nothing' } elseif ($Context.CanChange) { 'Headline.Done' } else { 'Headline.Plan' }
     }
 
     $counts = foreach ($kind in 'Departure', 'RoleChange', 'Arrival') { @($people | Where-Object Kind -EQ $kind).Count }

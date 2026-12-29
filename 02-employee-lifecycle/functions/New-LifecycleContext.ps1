@@ -20,11 +20,14 @@ function New-LifecycleContext {
     }
     $context = New-CheckContext @options
     $extra = @{
-        Tenant        = $Tenant
-        EmployeesPath = $EmployeesPath
-        CanChange     = $false
+        Tenant          = $Tenant
+        EmployeesPath   = $EmployeesPath
+        CanChange       = $false
+        # A plan on a computer may go on without the list of eligible administrators. Then it can never be applied.
+        IsLocalPlan     = $false
+        EligibleUnknown = $false
         # What was sent, without any body. The tests read it.
-        Sent          = [System.Collections.Generic.List[string]]::new()
+        Sent            = [System.Collections.Generic.List[string]]::new()
     }
     $context | Add-Member -NotePropertyMembers $extra
     if ($Tenant) { Update-DemoReply -Context $context }

@@ -6,6 +6,7 @@
 
     # Conclusion. {0} departures, {1} role changes, {2} arrivals, {3} refused, {4} problems, {5} reason
     'Headline.Plan'                   = 'Nothing was changed. Plan to approve: departures {0}, role changes {1}, arrivals {2}. For a person to do: {3}'
+    'Headline.LocalPlan'              = 'Nothing was changed. Plan to read, not to apply: departures {0}, role changes {1}, arrivals {2}. For a person to do: {3}. ELIGIBLE ADMINISTRATORS WERE NOT CHECKED'
     'Headline.Done'                   = 'Done: departures {0}, role changes {1}, arrivals {2}. For a person to do: {3}'
     'Headline.StillOpen'              = 'Done: departures {0}, role changes {1}, arrivals {2}. BUT SOMEONE WHO LEFT CAN STILL SIGN IN: see the part for a person to do'
     'Headline.Nothing'                = 'Nothing to change. For a person to do: {3}'
@@ -76,6 +77,7 @@
     'Headline.One'                    = '1 item needs attention'
     'Headline.Many'                   = '{0} items need attention'
     'Report.Date'                     = 'Report of {0} ({1}).'
+    'Report.EligibleUnknown'          = 'Made on a computer, with the Azure CLI. Microsoft does not let it read who can activate an administrator role, so such a person could be in this plan. Only a plan of the pipeline can be approved and applied.'
     'Report.NoPrevious'               = 'It shows the state at this moment. It changes nothing.'
     'Report.Checks'                   = 'Checks'
     'Report.TableHeader'              = '| Check | Result |'
