@@ -24,7 +24,7 @@ You need PowerShell 7.4 or later. No Azure account, no sign-in.
 ## Run the tests
 
 ```powershell
-Install-PSResource Pester, PSScriptAnalyzer -Scope CurrentUser
+Install-PSResource Pester, PSScriptAnalyzer -Repository PSGallery -Scope CurrentUser
 Import-Module Pester -MinimumVersion 5.0
 Invoke-Pester ./shared/tests, ./01-daily-health/tests
 ```

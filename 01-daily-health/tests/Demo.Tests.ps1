@@ -125,7 +125,8 @@ Describe 'A real run where everything answers' {
 
     It 'runs every check completely' {
         $run.Report | Should -Not -Match 'Check not completed'
-        [regex]::Matches($run.Log, '(?m)^Check \w+: Done').Count | Should -Be 9
+        $count = @(Get-ChildItem "$PSScriptRoot/../checks/*.ps1").Count
+        [regex]::Matches($run.Log, '(?m)^Check \w+: Done').Count | Should -Be $count
     }
     It 'sends only GET, and gives each service its own token' {
         $sentRequests.Method | Sort-Object -Unique | Should -Be 'Get'
