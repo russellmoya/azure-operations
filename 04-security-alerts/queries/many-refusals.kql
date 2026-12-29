@@ -1,0 +1,32 @@
+// Many refused sign-ins from one address, and accounts that then signed in from it.
+// Many users with few tries each: one password tried everywhere. One user with many tries: a targeted account.
+// Run it by hand in the Defender portal (Advanced hunting) or in the logs of the workspace.
+// Your own offices can appear: compare with the shared addresses of settings.psd1.
+let Period = 1d;
+let MinimumRefusals = 20;
+let MinimumUsers = 5;
+// 50126 wrong password, 50053 locked, 50055 expired password, 50057 disabled account,
+// 50074 and 50076 second factor needed, 500121 second factor refused, 53003 blocked by Conditional Access
+let Refused = dynamic(["50126", "50053", "50055", "50057", "50074", "50076", "500121", "53003"]);
+let Refusals =
+    SigninLogs
+    | where TimeGenerated > ago(Period) and ResultType in (Refused)
+    | summarize
+        Refusals = count(),
+        Users = dcount(UserId),
+        First = min(TimeGenerated),
+        Last = max(TimeGenerated),
+        Codes = make_set(ResultType, 10),
+        Countries = make_set(Location, 5)
+        by IPAddress
+    | where Refusals >= MinimumRefusals or Users >= MinimumUsers;
+let Successes =
+    SigninLogs
+    | where TimeGenerated > ago(Period) and ResultType == "0"
+    | join kind=inner (Refusals | project IPAddress, First) on IPAddress
+    | where TimeGenerated > First
+    | summarize SignedInAfter = dcount(UserId), Accounts = make_set(UserPrincipalName, 10) by IPAddress;
+Refusals
+| join kind=leftouter Successes on IPAddress
+| project IPAddress, Countries, Refusals, Users, Codes, First, Last, SignedInAfter = coalesce(SignedInAfter, 0), Accounts
+| order by SignedInAfter desc, Users desc, Refusals desc

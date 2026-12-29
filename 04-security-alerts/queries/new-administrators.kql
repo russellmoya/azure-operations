@@ -1,0 +1,22 @@
+// Administrator roles given or activated in Entra ID, with the author.
+// Run it by hand in the Defender portal (Advanced hunting) or in the logs of the workspace.
+// Needs the AuditLogs table. Roles on Azure subscriptions are not here: see the AzureActivity table.
+let Period = 7d;
+AuditLogs
+| where TimeGenerated > ago(Period)
+| where OperationName has "member to role"
+| where OperationName !has "requested" and OperationName !has "canceled" and OperationName !has "denied"
+| where Result =~ "success"
+| extend Author = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| mv-expand Target = TargetResources
+| extend TargetType = tostring(Target.type)
+| extend Member = iff(TargetType == "Role", "", coalesce(tostring(Target.userPrincipalName), tostring(Target.displayName)))
+// A direct assignment gives the role in the changed properties of the member. PIM gives it as another target.
+| extend RoleInProperties = extract(@'"displayName":"Role\.DisplayName".*?"newValue":"[\\"]*([^"\\]+)', 1, tostring(Target.modifiedProperties))
+| extend Role = iff(TargetType == "Role", tostring(Target.displayName), RoleInProperties)
+| summarize
+    Time = min(TimeGenerated),
+    Members = make_set_if(Member, isnotempty(Member), 5),
+    Roles = make_set_if(Role, isnotempty(Role), 5)
+    by CorrelationId, OperationName, Author
+| order by Time desc

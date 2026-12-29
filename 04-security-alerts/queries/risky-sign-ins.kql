@@ -1,0 +1,21 @@
+// Risky sign-ins that succeeded, for each user.
+// Run it by hand in the Defender portal (Advanced hunting) or in the logs of the workspace.
+// Needs the SigninLogs table. Without an Entra ID P2 licence, most risk levels are "hidden".
+// The result shows names: do not copy it into a ticket or an email.
+let Period = 7d;
+SigninLogs
+| where TimeGenerated > ago(Period)
+| where ResultType == "0"
+| where RiskLevelDuringSignIn in ("medium", "high") or RiskLevelAggregated in ("medium", "high")
+| where RiskState !in ("dismissed", "remediated", "confirmedSafe")
+| summarize
+    SignIns = count(),
+    HighRisk = countif(RiskLevelDuringSignIn == "high" or RiskLevelAggregated == "high"),
+    First = min(TimeGenerated),
+    Last = max(TimeGenerated),
+    Countries = make_set(Location, 10),
+    Addresses = make_set(IPAddress, 20),
+    Apps = make_set(AppDisplayName, 10),
+    Risks = make_set(RiskEventTypes_V2, 10)
+    by UserId, UserPrincipalName
+| order by HighRisk desc, SignIns desc
