@@ -27,8 +27,9 @@ function New-TestContext {
     foreach ($key in $Settings.Keys) { $all[$key] = $Settings[$key] }
 
     $text = Import-PowerShellDataFile "$PSScriptRoot/../../../01-daily-health/text/$Language.psd1"
-    # Through JSON, so that the sample answers have the same types as real ones.
-    $list = @(ConvertTo-Json -InputObject $Replies -Depth 20 | ConvertFrom-Json)
+    # Lists inside lists are flattened. Then through JSON, to get the same types as real answers.
+    $flat = @($Replies | ForEach-Object { $_ })
+    $list = @(ConvertTo-Json -InputObject $flat -Depth 20 | ConvertFrom-Json)
     New-CheckContext -Settings $all -Text $text -Now ([datetime]::new(2027, 1, 12, 10, 10, 0, [System.DateTimeKind]::Utc)) -PreviousState $PreviousState -DemoReplies $list -OwnPipelineId $OwnPipelineId
 }
 

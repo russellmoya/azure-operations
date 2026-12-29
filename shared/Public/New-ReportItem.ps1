@@ -22,6 +22,8 @@ function New-ReportItem {
     )
 
     $safe = @($Values | ForEach-Object { Protect-Text $_ })
+    # Only web links, and nothing that could end the Markdown link early.
+    $safeLink = if ($Link -match '^https?://') { $Link -replace '\s', '%20' -replace '\(', '%28' -replace '\)', '%29' } else { '' }
     [pscustomobject]@{
         PSTypeName = 'ReportItem'
         Id         = $Id.ToLowerInvariant()
@@ -31,7 +33,7 @@ function New-ReportItem {
         Impact     = Get-Text -Context $Context -Key "$Text.Impact" -Values $safe
         Action     = Get-Text -Context $Context -Key "$Text.Action" -Values $safe
         Since      = ConvertTo-UtcDate $Since
-        Link       = $Link
+        Link       = $safeLink
         CannotRun  = $false
         Change     = $null
         FirstSeen  = $null
