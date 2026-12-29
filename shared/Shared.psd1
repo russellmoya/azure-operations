@@ -7,6 +7,7 @@
     PowerShellVersion    = '7.4'
     CompatiblePSEditions = @('Core')
     FunctionsToExport    = @(
+        'Assert-Setting'
         'Compare-Report'
         'ConvertTo-MarkdownReport'
         'ConvertTo-UtcDate'

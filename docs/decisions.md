@@ -5,6 +5,8 @@
 | One function sends every network request, GET only | "Read-only" becomes easy to test and to explain |
 | No Az or Graph modules | Nothing to install in the pipeline, and no write commands within reach |
 | Tokens go only to known Microsoft addresses | A wrong link in an answer cannot leak a token |
+| The settings are delivered empty, with examples in comments only | An example address can really answer, and would be shown as fine |
+| An empty setting stops only the checks that need it | One missing value must not hide everything else |
 | Settings in a `.psd1` file | Allows comments, and PowerShell reads it as data without running it |
 | One UTC schedule, 10:10 | Before 7:00 in Montreal in winter and in summer, with nothing to edit |
 | Look back 24 hours, or to the last time the check ran | Monday covers the weekend, and a day when the check could not run is not lost |

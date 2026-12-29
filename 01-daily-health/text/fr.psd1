@@ -60,7 +60,7 @@
     'Fix.UnexpectedAnswer'      = 'Le service a peut-être changé. Vérifiez cette partie du code.'
     'Reason.SignIn'             = 'La connexion a échoué'
     'Fix.SignIn'                = 'Vérifiez la connexion de service, ou connectez-vous avec Azure CLI sur votre ordinateur.'
-    'Reason.NothingConfigured'  = 'Il n''y a rien à vérifier dans les réglages'
+    'Reason.NothingConfigured'  = 'Il manque une valeur dans les réglages'
     'Fix.NothingConfigured'     = 'Complétez les réglages, ou désactivez cette vérification.'
     'Reason.NothingVisible'     = 'Le service a répondu, mais ne montre rien'
     'Fix.NothingVisible'        = 'Il manque sans doute une autorisation. Voir le README.'

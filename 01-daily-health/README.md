@@ -67,7 +67,8 @@ who owns an app, or a branch name. Email addresses are hidden.
 
 ## Use it with your own Azure
 
-1. Complete [settings.psd1](settings.psd1). It explains each value.
+1. Complete [settings.psd1](settings.psd1). It explains each value. While a value is empty, the
+   checks that need it are critical.
 2. Give the permissions below to your account or to the pipeline.
 3. On your computer: sign in with `az login`, then run `./01-daily-health/Start-DailyHealth.ps1`.
 4. In Azure DevOps: follow [the setup guide](../docs/setup-azure-devops.md).
@@ -119,6 +120,7 @@ still on the page of the run, in the **Extensions** tab.
    [CmdletBinding()]
    param([Parameter(Mandatory)] [object] $Context)
 
+   Assert-Setting -Context $Context -Name SubscriptionId
    $uri = "https://management.azure.com/subscriptions/$($Context.Settings.SubscriptionId)/resourceGroups?api-version=2021-04-01"
    foreach ($group in Invoke-ReadOnlyRequest -Context $Context -Service Azure -Uri $uri -All) {
        if ((Get-Field $group 'properties.provisioningState' -Required) -eq 'Succeeded') { continue }

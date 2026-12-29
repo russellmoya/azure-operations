@@ -1,4 +1,7 @@
 # The only settings file of the daily health report. No secret goes here.
+#
+# Complete SubscriptionId, ResourceGroups and Apps. While one of them is empty, the checks
+# that need it are critical, and the others still run.
 @{
     # Language of the report: 'en' or 'fr'
     Language       = 'en'
@@ -6,22 +9,26 @@
     # Time zone of the dates in the report. Montreal uses America/Toronto.
     TimeZone       = 'America/Toronto'
 
-    # Replace the example values below with yours.
-    SubscriptionId = '00000000-0000-0000-0000-000000000000'
-    ResourceGroups = @('rg-example-web', 'rg-example-data')
+    # Example: '11111111-2222-3333-4444-555555555555'
+    SubscriptionId = ''
+
+    # Example: @('rg-web', 'rg-data')
+    ResourceGroups = @()
 
     # Azure problems in other regions are ignored. Empty list = every region.
     Regions        = @('canadacentral', 'canadaeast')
 
-    # MaxSeconds and ExpectedStatus are optional for each app.
+    # One line per app, without the "#" of the examples. MaxSeconds and ExpectedStatus are optional.
     Apps           = @(
-        @{ Name = 'Example site'; Address = 'https://www.example.com/' }
-        # @{ Name = 'Example API'; Address = 'https://api.example.com/health'; MaxSeconds = 1.5; ExpectedStatus = 204 }
+        # @{ Name = 'My site'; Address = 'https://my-site.example/' }
+        # @{ Name = 'My API'; Address = 'https://my-api.example/health'; MaxSeconds = 1.5; ExpectedStatus = 204 }
     )
 
+    # Empty = the project of the pipeline that runs this report. On your computer, both are needed.
+    # Example: 'https://dev.azure.com/my-organisation' and 'my-project'
     AzureDevOps    = @{
-        OrganizationUrl = 'https://dev.azure.com/example'
-        Project         = 'example'
+        OrganizationUrl = ''
+        Project         = ''
         # Names of pipelines to leave out. This report always leaves itself out.
         Ignore          = @()
     }

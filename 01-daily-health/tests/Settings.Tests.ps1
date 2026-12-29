@@ -4,41 +4,55 @@ BeforeDiscovery {
 
 BeforeAll {
     Import-Module "$PSScriptRoot/../../shared/Shared.psd1"
-    $checks = "$PSScriptRoot/../checks"
-    $original = Get-Content "$PSScriptRoot/../settings.psd1" -Raw
+    # A person changes the values of settings.psd1, so no test may depend on them.
+    # Everything that needs known values uses the settings of the demo.
+    $real = "$PSScriptRoot/../settings.psd1"
+    $demo = Get-Content "$PSScriptRoot/../demo/settings.psd1" -Raw
 
-    function Test-Change($From, $To, [switch] $NoExample) {
-        # Changes one value of the real file, so that a renamed setting is noticed.
-        $From | Should -BeIn @($original | Select-String -Pattern $From -SimpleMatch | ForEach-Object { $From })
-        Set-Content "$TestDrive/settings.psd1" $original.Replace($From, $To)
-        try { $null = Import-Setting -Path "$TestDrive/settings.psd1" -ChecksFolder $checks -AllowExample:(-not $NoExample); 'valid' }
+    function Test-Setting($Path) {
+        try { $null = Import-Setting -Path $Path -ChecksFolder "$PSScriptRoot/../checks"; 'valid' }
         catch { $_.Exception.Message }
+    }
+    function Test-Change($From, $To) {
+        $demo.Contains($From) | Should -BeTrue -Because "the demo settings must hold: $From"
+        Set-Content "$TestDrive/settings.psd1" $demo.Replace($From, $To)
+        Test-Setting "$TestDrive/settings.psd1"
     }
 }
 
-Describe 'Settings' {
-    It 'the file is valid' { Test-Change 'x' 'x' | Should -Be 'valid' }
-    It 'the example subscription is refused for a real run' {
-        Test-Change 'x' 'x' -NoExample | Should -Match 'SubscriptionId still has the example value'
+Describe 'settings.psd1' {
+    It 'is valid' { Test-Setting $real | Should -Be 'valid' }
+    It 'holds no person and no secret' {
+        $text = Get-Content $real -Raw
+        $text | Should -Not -Match '[\w.]+@[\w-]+\.\w+'
+        $text | Should -Not -Match '(?i)(password|clientsecret|accesstoken)\s*='
+    }
+}
+
+Describe 'Import-Setting' {
+    It 'accepts an empty <Case>: only the checks that need it will stop' -ForEach @(
+        @{ Case = 'subscription'; From = "'00000000-0000-0000-0000-000000000000'"; To = "''" }
+        @{ Case = 'list of groups'; From = "@('rg-demo-web', 'rg-demo-data')"; To = '@()' }
+        @{ Case = 'Azure DevOps project'; From = "OrganizationUrl = 'https://dev.azure.com/demo'; Project = 'demo'"; To = "OrganizationUrl = ''; Project = ''" }
+    ) {
+        Test-Change $From $To | Should -Be 'valid'
     }
     It 'refuses <Case>' -ForEach @(
         @{ Case = 'an unknown language'; From = "= 'en'"; To = "= 'de'"; Message = 'Language' }
         @{ Case = 'an unknown time zone'; From = 'America/Toronto'''; To = 'America/Nowhere'''; Message = 'TimeZone' }
         @{ Case = 'a missing part'; From = 'Regions        ='; To = 'Region         ='; Message = 'Regions is missing' }
-        @{ Case = 'a limit that is not a number'; From = 'AppMaxSeconds          = 3 '; To = "AppMaxSeconds          = 'x' "; Message = 'AppMaxSeconds' }
-        @{ Case = 'an address with a key'; From = "'https://www.example.com/'"; To = "'https://www.example.com/?code=abc'"; Message = 'can hide a secret' }
-        @{ Case = 'an address with a password'; From = "'https://www.example.com/'"; To = "'https://user:abc@www.example.com/'"; Message = 'can hide a secret' }
-        @{ Case = 'an address that is not complete'; From = "'https://www.example.com/'"; To = "'www.example.com'"; Message = 'full Address' }
+        @{ Case = 'a subscription that is not a number'; From = "'00000000-0000-0000-0000-000000000000'"; To = "'my-subscription'"; Message = 'SubscriptionId is not valid' }
+        @{ Case = 'an organisation without its full address'; From = "'https://dev.azure.com/demo'"; To = "'demo'"; Message = 'OrganizationUrl must be a full address' }
+        @{ Case = 'a limit that is not a number'; From = 'AppMaxSeconds          = 3'; To = "AppMaxSeconds          = 'x'"; Message = 'AppMaxSeconds' }
+        @{ Case = 'an address with a key'; From = "'https://shop.example.com/'"; To = "'https://shop.example.com/?code=abc'"; Message = 'can hide a secret' }
+        @{ Case = 'an address with a password'; From = "'https://shop.example.com/'"; To = "'https://user:abc@shop.example.com/'"; Message = 'can hide a secret' }
+        @{ Case = 'an address that is not complete'; From = "'https://shop.example.com/'"; To = "'shop.example.com'"; Message = 'full Address' }
         @{ Case = 'a check that is forgotten'; From = "@{ Name = 'Backups'; Enabled = `$true }"; To = ''; Message = 'Backups is not in the settings' }
         @{ Case = 'a check that does not exist'; From = "Name = 'Backups'"; To = "Name = 'Backup'"; Message = 'Backup has no file' }
-        @{ Case = 'two apps with one name'; From = "        # @{ Name = 'Example API'"; To = "        @{ Name = 'Example site'"; Message = 'Example site is used twice' }
+        @{ Case = 'two apps with one name'; From = "Name = 'Booking API'"; To = "Name = 'Shop'"; Message = 'Shop is used twice' }
         @{ Case = 'all checks off'; From = 'Enabled = $true'; To = 'Enabled = $false'; Message = 'All checks are off' }
     ) {
         Test-Change $From $To | Should -Match $Message
-    }
-    It 'holds no person and no secret' {
-        $original | Should -Not -Match '[\w.]+@[\w-]+\.\w+'
-        $original | Should -Not -Match '(?i)(password|clientsecret|accesstoken)\s*='
     }
 }
 
@@ -69,8 +83,7 @@ Describe 'AI summary' {
         . "$PSScriptRoot/../../shared/tests/helpers/New-TestContext.ps1"
         $script = "$PSScriptRoot/../summary/Add-AiSummary.ps1"
     }
-    It 'is off by default and returns nothing' {
-        $original | Should -Match 'AiSummary\s+= \$false'
+    It 'returns nothing when it is off' {
         & $script -Context (New-TestContext) -Results @(1) | Should -BeNullOrEmpty
     }
     It 'only says that nothing is connected when it is on' {

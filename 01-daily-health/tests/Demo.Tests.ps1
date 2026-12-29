@@ -9,8 +9,9 @@ BeforeDiscovery {
 BeforeAll {
     Import-Module "$PSScriptRoot/../../shared/Shared.psd1"
     $start = "$PSScriptRoot/../Start-DailyHealth.ps1"
-    $saved = $env:TF_BUILD, $env:SYSTEM_ACCESSTOKEN, $env:SYSTEM_DEFINITIONID
-    $env:TF_BUILD = $env:SYSTEM_ACCESSTOKEN = $env:SYSTEM_DEFINITIONID = $null
+    $demoSettings = "$PSScriptRoot/../demo/settings.psd1"
+    $saved = $env:TF_BUILD, $env:SYSTEM_ACCESSTOKEN, $env:SYSTEM_DEFINITIONID, $env:SYSTEM_COLLECTIONURI, $env:SYSTEM_TEAMPROJECT
+    $env:TF_BUILD = $env:SYSTEM_ACCESSTOKEN = $env:SYSTEM_DEFINITIONID = $env:SYSTEM_COLLECTIONURI = $env:SYSTEM_TEAMPROJECT = $null
 
     function Invoke-Start($Options) {
         $global:LASTEXITCODE = 0
@@ -22,8 +23,16 @@ BeforeAll {
             State  = "$TestDrive/out/state.json"
         }
     }
+    function New-EmptySetting {
+        # The demo settings without the values that a person has to give.
+        $text = Get-Content $demoSettings -Raw
+        $text = $text.Replace("'00000000-0000-0000-0000-000000000000'", "''").Replace("@('rg-demo-web', 'rg-demo-data')", '@()')
+        $text = $text.Replace("'https://dev.azure.com/demo'; Project = 'demo'", "''; Project = ''") -replace '(?m)^.*Address = .*$', ''
+        Set-Content "$TestDrive/empty.psd1" $text
+        "$TestDrive/empty.psd1"
+    }
 }
-AfterAll { $env:TF_BUILD, $env:SYSTEM_ACCESSTOKEN, $env:SYSTEM_DEFINITIONID = $saved }
+AfterAll { $env:TF_BUILD, $env:SYSTEM_ACCESSTOKEN, $env:SYSTEM_DEFINITIONID, $env:SYSTEM_COLLECTIONURI, $env:SYSTEM_TEAMPROJECT = $saved }
 
 Describe 'Demo' {
     BeforeAll {
@@ -57,7 +66,7 @@ Describe 'Demo' {
         $second.Report | Should -Match ': 0 new, [1-9]\d* still open, 0 solved'
     }
     It 'says so when a check is off, and does not call its open item solved' {
-        $settings = (Get-Content "$PSScriptRoot/../demo/settings.psd1" -Raw).Replace("'Backups'; Enabled = `$true", "'Backups'; Enabled = `$false")
+        $settings = (Get-Content $demoSettings -Raw).Replace("'Backups'; Enabled = `$true", "'Backups'; Enabled = `$false")
         Set-Content "$TestDrive/settings.psd1" $settings
         $run = Invoke-Start @{ Demo = 'Problems'; SettingsPath = "$TestDrive/settings.psd1" }
         $run.Report | Should -Match 'Checks turned off in the settings: Backups\.'
@@ -70,6 +79,7 @@ Describe 'Demo' {
         $env:TF_BUILD = 'True'
         try { $run = Invoke-Start @{ Demo = 'Problems' } } finally { $env:TF_BUILD = $null }
         $run.Log | Should -Match '##vso\[task\.uploadsummary\].*daily-health\.md'
+        $run.Log | Should -Match '##vso\[task\.setvariable variable=ReportWritten\]true'
         $run.Log | Should -Match '##vso\[task\.logissue type=error\]\d+ items need attention'
     }
 }
@@ -79,9 +89,7 @@ Describe 'A real run where nothing works' {
         Mock -ModuleName Shared Invoke-WebRequest { throw [System.Net.Http.HttpRequestException]::new('jane.doe@example.com') }
         Mock -ModuleName Shared Start-Sleep {}
         InModuleScope Shared { function script:az { $global:LASTEXITCODE = 1; 'jane.doe@example.com' } }
-        $settings = (Get-Content "$PSScriptRoot/../settings.psd1" -Raw).Replace('00000000-0000-0000-0000-000000000000', '11111111-0000-0000-0000-000000000000')
-        Set-Content "$TestDrive/settings.psd1" $settings
-        $run = Invoke-Start @{ SettingsPath = "$TestDrive/settings.psd1"; FailOnCritical = $true }
+        $run = Invoke-Start @{ SettingsPath = $demoSettings; FailOnCritical = $true }
     }
     AfterAll { InModuleScope Shared { Remove-Item function:az } }
 
@@ -91,7 +99,7 @@ Describe 'A real run where nothing works' {
         foreach ($name in 'Resource health', 'Azure Monitor alerts', 'Azure service health', 'Backups', 'Key Vault expiry dates', 'Entra app credentials', 'Azure DevOps pipelines', 'Microsoft 365 health') {
             $run.Report | Should -Match "### Check not completed: $name"
         }
-        $run.Report | Should -Match '### Example site does not answer'
+        $run.Report | Should -Match '### Shop does not answer'
     }
     It 'shows no error message from outside' {
         $run.Log + $run.Report + (Get-Content $run.State -Raw) | Should -Not -Match 'jane'
@@ -116,10 +124,8 @@ Describe 'A real run where everything answers' {
             throw "No answer for $Uri"
         }
         InModuleScope Shared { function script:az { $global:LASTEXITCODE = 0; "for $($args[3])" } }
-        $settings = (Get-Content "$PSScriptRoot/../demo/settings.psd1" -Raw).Replace('00000000-0000-0000-0000-000000000000', '11111111-0000-0000-0000-000000000000')
-        Set-Content "$TestDrive/settings.psd1" $settings
         $env:SYSTEM_ACCESSTOKEN = 'for this job'
-        try { $run = Invoke-Start @{ SettingsPath = "$TestDrive/settings.psd1" } } finally { $env:SYSTEM_ACCESSTOKEN = $null }
+        try { $run = Invoke-Start @{ SettingsPath = $demoSettings } } finally { $env:SYSTEM_ACCESSTOKEN = $null }
     }
     AfterAll { InModuleScope Shared { Remove-Item function:az } }
 
@@ -148,8 +154,7 @@ Describe 'A real run where only one check is on' {
         Mock -ModuleName Shared Start-Sleep {}
         Mock -ModuleName Shared Invoke-WebRequest { [pscustomobject]@{ StatusCode = 200; Content = 'ok'; Headers = @{} } }
         InModuleScope Shared { function script:az { $global:LASTEXITCODE = 1 } }
-        $settings = (Get-Content "$PSScriptRoot/../settings.psd1" -Raw).Replace('00000000-0000-0000-0000-000000000000', '11111111-0000-0000-0000-000000000000')
-        $settings = $settings.Replace('Enabled = $true', 'Enabled = $false').Replace("'AppAddresses'; Enabled = `$false", "'AppAddresses'; Enabled = `$true")
+        $settings = (Get-Content $demoSettings -Raw).Replace('Enabled = $true', 'Enabled = $false').Replace("'AppAddresses'; Enabled = `$false", "'AppAddresses'; Enabled = `$true")
         Set-Content "$TestDrive/settings.psd1" $settings
         $run = Invoke-Start @{ SettingsPath = "$TestDrive/settings.psd1"; FailOnCritical = $true }
     }
@@ -161,8 +166,49 @@ Describe 'A real run where only one check is on' {
         $run.Report | Should -Match 'Checks turned off in the settings: Resource health, Azure Monitor alerts'
     }
     It 'sends no token to an app address' {
-        Should -Invoke -ModuleName Shared Invoke-WebRequest -Times 1 -Exactly -Scope Describe
+        Should -Invoke -ModuleName Shared Invoke-WebRequest -Times 2 -Exactly -Scope Describe
         Should -Invoke -ModuleName Shared Invoke-WebRequest -Times 0 -Exactly -Scope Describe -ParameterFilter { $PesterBoundParameters.ContainsKey('Token') }
+    }
+}
+
+Describe 'A real run before the settings are complete' {
+    BeforeAll {
+        $script:sampleAnswers = (Get-Content "$PSScriptRoot/../demo/common.json" -Raw | ConvertFrom-Json).replies
+        $script:askedHosts = [System.Collections.Generic.List[string]]::new()
+        Mock -ModuleName Shared Start-Sleep {}
+        Mock -ModuleName Shared Invoke-WebRequest {
+            $askedHosts.Add($Uri.Host)
+            $body = @($sampleAnswers | Where-Object { $Uri.AbsoluteUri -like $_.url })[0].replies[0].body
+            [pscustomobject]@{ StatusCode = 200; Content = ConvertTo-Json $body -Depth 20; Headers = @{} }
+        }
+        InModuleScope Shared { function script:az { $global:LASTEXITCODE = 0; 'a token' } }
+        $empty = New-EmptySetting
+        $run = Invoke-Start @{ SettingsPath = $empty; FailOnCritical = $true }
+        $askedAlone = @($askedHosts | Sort-Object -Unique)
+
+        # The same settings inside a pipeline, which knows its own project.
+        $env:SYSTEM_COLLECTIONURI = 'https://dev.azure.com/demo/'
+        $env:SYSTEM_TEAMPROJECT = 'demo'
+        try { $inPipeline = Invoke-Start @{ SettingsPath = $empty } } finally { $env:SYSTEM_COLLECTIONURI = $env:SYSTEM_TEAMPROJECT = $null }
+    }
+    AfterAll { InModuleScope Shared { Remove-Item function:az } }
+
+    It 'still writes a report, which is not green and names each missing value' {
+        $run.Code | Should -Be 1
+        $run.Report | Should -Match '^\*\*\d+ items need attention\*\*'
+        foreach ($name in 'SubscriptionId, ResourceGroups', 'Apps', 'SubscriptionId', 'AzureDevOps.OrganizationUrl, AzureDevOps.Project') {
+            $run.Report | Should -Match ([regex]::Escape("A value is missing in the settings ($name)."))
+        }
+    }
+    It 'runs the checks that need no value' {
+        $run.Log | Should -Match 'Check EntraCredentials: Done'
+        $run.Log | Should -Match 'Check Microsoft365Health: Done'
+        $askedAlone | Should -Be 'graph.microsoft.com'
+    }
+    It 'uses the project of the pipeline when the settings name none' {
+        $run.Log | Should -Match 'Check Pipelines: Failed'
+        $inPipeline.Log | Should -Match 'Check Pipelines: Done'
+        $inPipeline.Report | Should -Not -Match 'AzureDevOps\.Project'
     }
 }
 
@@ -191,7 +237,7 @@ Describe 'Personal data and secrets' {
         $replies = @((Get-Content "$demo/problems/example.json" -Raw | ConvertFrom-Json).replies) + @((Get-Content "$demo/common.json" -Raw | ConvertFrom-Json).replies)
         foreach ($entry in $replies) { foreach ($reply in $entry.replies) { if ($reply.PSObject.Properties['body']) { Add-Trap $reply.body } } }
 
-        $context = New-TestContext -Settings (Import-PowerShellDataFile "$demo/settings.psd1")
+        $context = New-TestContext -Settings (Import-PowerShellDataFile $demoSettings)
         $context.DemoReplies = $replies
         $output = foreach ($check in $context.Settings.Checks) {
             Invoke-Check -Context $context -Name $check.Name -Path "$PSScriptRoot/../checks/$($check.Name).ps1" 6>&1
