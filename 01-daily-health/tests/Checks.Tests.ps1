@@ -284,7 +284,7 @@ Describe 'KeyVaultExpirations' {
 
 Describe 'EntraCredentials' {
     BeforeAll {
-        function Get-EntraResult($Secrets, $Certificates = @()) {
+        function Get-CredentialResult($Secrets, $Certificates = @()) {
             $number = 0
             $app = @{
                 appId = 'app-1'; displayName = 'Payroll'
@@ -304,10 +304,10 @@ Describe 'EntraCredentials' {
         @{ Case = 'expired long ago'; Secrets = @('2025-01-10T12:00:00Z'); Expected = 'Information: Expired Entra credentials that seem unused: 1' }
         @{ Case = 'no credential'; Secrets = @(); Expected = @() }
     ) {
-        Get-Shape (Get-EntraResult $Secrets) | Should -Be (@('Done') + $Expected)
+        Get-Shape (Get-CredentialResult $Secrets) | Should -Be (@('Done') + $Expected)
     }
     It 'checks certificates and never shows a part of a secret or a key' {
-        $result = Get-EntraResult @('2027-01-15T12:00:00Z') @('2027-01-16T12:00:00Z')
+        $result = Get-CredentialResult @('2027-01-15T12:00:00Z') @('2027-01-16T12:00:00Z')
         $result.Items.Count | Should -Be 2
         $result.Items[1].What | Should -Match '^A certificate'
         $result | ConvertTo-Json -Depth 5 | Should -Not -Match 'Xy7|KEYVALUE'

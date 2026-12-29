@@ -24,9 +24,12 @@ function New-ReportItem {
     $safe = @($Values | ForEach-Object { Protect-Text $_ })
     # Only web links, and nothing that could end the Markdown link early.
     $safeLink = if ($Link -match '^https?://') { $Link -replace '\s', '%20' -replace '\(', '%28' -replace '\)', '%29' } else { '' }
+    # The Id is saved for the next report. If a name holds an email address, keep a fingerprint instead.
+    $safeId = if ($Id -match '\S@\S') { "${Check}:$(Get-ShortHash $Id)" } else { $Id }
+
     [pscustomobject]@{
         PSTypeName = 'ReportItem'
-        Id         = $Id.ToLowerInvariant()
+        Id         = $safeId.ToLowerInvariant()
         Check      = $Check
         Level      = $Level
         What       = Get-Text -Context $Context -Key "$Text.What" -Values $safe

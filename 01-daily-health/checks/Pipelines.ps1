@@ -49,11 +49,7 @@ foreach ($group in $runs | Group-Object Key) {
 
     # A branch name can hold a person's name. Only the main branch is named.
     $isMain = $last.Branch -in 'refs/heads/main', 'refs/heads/master'
-    $suffix = ''
-    if (-not $isMain) {
-        $hash = [System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($last.Branch))
-        $suffix = ':' + [System.BitConverter]::ToString($hash, 0, 4).Replace('-', '')
-    }
+    $suffix = if ($isMain) { '' } else { ":$(Get-ShortHash $last.Branch)" }
     $label = Get-Text -Context $Context -Key $(if ($isMain) { 'Branch.Main' } else { 'Branch.Other' })
     $item = @{
         Id     = "pipeline:$($last.Id)$suffix"

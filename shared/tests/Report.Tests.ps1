@@ -165,3 +165,20 @@ Describe 'Write-ReportFile' {
         { Write-ReportFile -Folder $TestDrive -Name '../x.md' -Content a } | Should -Throw
     }
 }
+
+Describe 'New-ReportItem' {
+    It 'keeps no email address in the Id, and still tells two apart' {
+        $context = New-TestContext
+        $a = New-TestItem $context 'backup:jane@example.com'
+        $b = New-TestItem $context 'backup:john@example.com'
+        $a.Id | Should -Match '^backups:[0-9a-f]{12}$'
+        $a.Id | Should -Not -Be $b.Id
+        (New-TestItem $context 'backup:JANE@example.com').Id | Should -Be $a.Id
+    }
+    It 'accepts only a web link, and closes it safely' -ForEach @(
+        @{ Link = 'javascript:alert(1)'; Expected = '' }
+        @{ Link = 'https://example.com/a b(c)'; Expected = 'https://example.com/a%20b%28c%29' }
+    ) {
+        (New-ReportItem -Context (New-TestContext) -Check Backups -Level Critical -Id a -Text 'Backup.Failed' -Values a, b -Link $Link).Link | Should -Be $Expected
+    }
+}

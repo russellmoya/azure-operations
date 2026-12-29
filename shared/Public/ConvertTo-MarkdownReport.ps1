@@ -60,7 +60,9 @@ function ConvertTo-MarkdownReport {
             $since = if ($item.Since) { Format-ReportDate -Context $Context -Date $item.Since }
             elseif ($item.FirstSeen) { Get-Text -Context $Context -Key 'Report.FirstSeen' -Values (Format-ReportDate -Context $Context -Date $item.FirstSeen) }
             if ($item.Change) { $lines.Add("- $(Get-Text -Context $Context -Key 'Field.State') $(Get-Text -Context $Context -Key "Change.$($item.Change)")") }
-            if ($since) { $lines.Add("- $(Get-Text -Context $Context -Key 'Field.Since') $since") }
+            # Maintenance can be announced for a later date.
+            $label = if ($item.Since -and $item.Since -gt $Context.Now) { 'Field.Starts' } else { 'Field.Since' }
+            if ($since) { $lines.Add("- $(Get-Text -Context $Context -Key $label) $since") }
             $lines.Add("- $(Get-Text -Context $Context -Key 'Field.Impact') $($item.Impact)")
             $lines.Add("- $(Get-Text -Context $Context -Key 'Field.Action') $($item.Action)")
             if ($item.Link) { $lines.Add("- [$(Get-Text -Context $Context -Key 'Field.Link')]($($item.Link))") }

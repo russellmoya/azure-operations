@@ -25,8 +25,9 @@ function New-FailedCheckItem {
 
     $name = Get-Text -Context $Context -Key "Check.$Check"
     if ($Target) { $name = "$name, $Target" }
-    if ($detail) { $detail = " ($detail)" }
-    $values = $name, (Get-Text -Context $Context -Key "Reason.$reason"), $detail, (Get-Text -Context $Context -Key "Fix.$reason")
+    $because = Get-Text -Context $Context -Key "Reason.$reason"
+    if ($detail) { $because = "$because ($detail)" }
+    $values = $name, $because, (Get-Text -Context $Context -Key "Fix.$reason")
 
     $id = if ($Target) { "cannot-run:${Check}:$Target" } else { "cannot-run:$Check" }
     $item = New-ReportItem -Context $Context -Check $Check -Level Critical -Id $id -Text 'CannotRun' -Values $values -Link $Link

@@ -22,6 +22,7 @@
     'Change.Open'               = 'toujours ouvert'
     'Field.State'               = 'État :'
     'Field.Since'               = 'Depuis :'
+    'Field.Starts'              = 'Prévu le :'
     'Field.Impact'              = 'Impact :'
     'Field.Action'              = 'Action suggérée :'
     'Field.Link'                = 'Ouvrir'
@@ -44,7 +45,7 @@
     # Une vérification qui ne peut pas se faire
     'CannotRun.What'            = 'Vérification non terminée : {0}'
     'CannotRun.Impact'          = 'L''état de cette partie est inconnu. Un problème peut exister sans être affiché ici.'
-    'CannotRun.Action'          = '{1}{2}. {3}'
+    'CannotRun.Action'          = '{1}. {2}'
     'Reason.AccessDenied'       = 'L''accès a été refusé'
     'Fix.AccessDenied'          = 'Vérifiez les autorisations du README et le pare-feu de la ressource.'
     'Reason.NotFound'           = 'L''adresse ou la ressource est introuvable'

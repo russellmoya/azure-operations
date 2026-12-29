@@ -54,11 +54,17 @@ else {
 $settings = Import-Setting -Path $SettingsPath -ChecksFolder $checksFolder -AllowExample:([bool]$Demo)
 if ($Language) { $settings.Language = $Language }
 
+$previous = Import-PreviousState -Path $PreviousState
+if ($Demo -and $previous) {
+    # The sample reports hold their texts in both languages.
+    foreach ($item in $previous.items | Where-Object { $_.what -isnot [string] }) { $item.what = $item.what.($settings.Language) }
+}
+
 $options = @{
     Settings      = $settings
     Text          = Import-PowerShellDataFile (Join-Path $PSScriptRoot "text/$($settings.Language).psd1")
     Now           = $now
-    PreviousState = Import-PreviousState -Path $PreviousState
+    PreviousState = $previous
     DemoReplies   = $replies
     OwnPipelineId = $env:SYSTEM_DEFINITIONID
 }

@@ -1,0 +1,447 @@
+{
+  "now": "2027-01-12T10:10:00Z",
+  "replies": [
+    {
+      "url": "*/resourceGroups/rg-demo-web?api-version=*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web",
+            "name": "rg-demo-web"
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/resourceGroups/rg-demo-data?api-version=*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data",
+            "name": "rg-demo-data"
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/resourceGroups/rg-demo-web/resources?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.Web/sites/app-demo-shop",
+                "name": "app-demo-shop",
+                "type": "Microsoft.Web/sites",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.Web/sites/app-demo-booking",
+                "name": "app-demo-booking",
+                "type": "Microsoft.Web/sites",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.KeyVault/vaults/kv-demo-web",
+                "name": "kv-demo-web",
+                "type": "Microsoft.KeyVault/vaults",
+                "location": "canadacentral"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/resourceGroups/rg-demo-data/resources?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data/providers/Microsoft.Compute/virtualMachines/vm-demo-files",
+                "name": "vm-demo-files",
+                "type": "Microsoft.Compute/virtualMachines",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data/providers/Microsoft.Sql/servers/sql-demo/databases/orders",
+                "name": "orders",
+                "type": "Microsoft.Sql/servers/databases",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data/providers/Microsoft.RecoveryServices/vaults/rsv-demo",
+                "name": "rsv-demo",
+                "type": "Microsoft.RecoveryServices/vaults",
+                "location": "canadacentral"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/resourceGroups/rg-demo-web/providers/Microsoft.ResourceHealth/availabilityStatuses?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.Web/sites/app-demo-shop/providers/Microsoft.ResourceHealth/availabilityStatuses/current",
+                "name": "current",
+                "type": "Microsoft.ResourceHealth/AvailabilityStatuses",
+                "properties": {
+                  "availabilityState": "Available",
+                  "title": "Available",
+                  "summary": "Sample answer.",
+                  "occuredTime": "2027-01-02T08:00:00Z",
+                  "reportedTime": "2027-01-12T10:05:00Z"
+                }
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.Web/sites/app-demo-booking/providers/Microsoft.ResourceHealth/availabilityStatuses/current",
+                "name": "current",
+                "type": "Microsoft.ResourceHealth/AvailabilityStatuses",
+                "properties": {
+                  "availabilityState": "Available",
+                  "title": "Available",
+                  "summary": "Sample answer.",
+                  "occuredTime": "2027-01-02T08:00:00Z",
+                  "reportedTime": "2027-01-12T10:05:00Z"
+                }
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-web/providers/Microsoft.KeyVault/vaults/kv-demo-web/providers/Microsoft.ResourceHealth/availabilityStatuses/current",
+                "name": "current",
+                "type": "Microsoft.ResourceHealth/AvailabilityStatuses",
+                "properties": {
+                  "availabilityState": "Available",
+                  "title": "Available",
+                  "summary": "Sample answer.",
+                  "occuredTime": "2027-01-02T08:00:00Z",
+                  "reportedTime": "2027-01-12T10:05:00Z"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/resourceGroups/rg-demo-data/providers/Microsoft.ResourceHealth/availabilityStatuses?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data/providers/Microsoft.Compute/virtualMachines/vm-demo-files/providers/Microsoft.ResourceHealth/availabilityStatuses/current",
+                "name": "current",
+                "type": "Microsoft.ResourceHealth/AvailabilityStatuses",
+                "properties": {
+                  "availabilityState": "Available",
+                  "title": "Available",
+                  "summary": "Sample answer.",
+                  "occuredTime": "2027-01-02T08:00:00Z",
+                  "reportedTime": "2027-01-12T10:05:00Z"
+                }
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data/providers/Microsoft.Sql/servers/sql-demo/databases/orders/providers/Microsoft.ResourceHealth/availabilityStatuses/current",
+                "name": "current",
+                "type": "Microsoft.ResourceHealth/AvailabilityStatuses",
+                "properties": {
+                  "availabilityState": "Available",
+                  "title": "Available",
+                  "summary": "Sample answer.",
+                  "occuredTime": "2027-01-02T08:00:00Z",
+                  "reportedTime": "2027-01-12T10:05:00Z"
+                }
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-data/providers/Microsoft.RecoveryServices/vaults/rsv-demo/providers/Microsoft.ResourceHealth/availabilityStatuses/current",
+                "name": "current",
+                "type": "Microsoft.ResourceHealth/AvailabilityStatuses",
+                "properties": {
+                  "availabilityState": "Available",
+                  "title": "Available",
+                  "summary": "Sample answer.",
+                  "occuredTime": "2027-01-02T08:00:00Z",
+                  "reportedTime": "2027-01-12T10:05:00Z"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://shop.example.com/",
+      "replies": [
+        {
+          "status": 200,
+          "durationMs": 420
+        }
+      ]
+    },
+    {
+      "url": "https://booking.example.com/health",
+      "replies": [
+        {
+          "status": 200,
+          "durationMs": 310
+        }
+      ]
+    },
+    {
+      "url": "*/providers/Microsoft.AlertsManagement/alerts?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": []
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/providers/Microsoft.ResourceHealth/events?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": []
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/vaults/rsv-demo/backupJobs?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "name": "sample",
+                "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+                "properties": {
+                  "entityFriendlyName": "vm-demo-files",
+                  "backupManagementType": "AzureIaasVM",
+                  "operation": "Backup",
+                  "status": "Completed",
+                  "startTime": "2027-01-12T03:00:00Z",
+                  "endTime": "2027-01-12T03:40:00Z"
+                }
+              },
+              {
+                "name": "sample",
+                "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+                "properties": {
+                  "entityFriendlyName": "orders",
+                  "backupManagementType": "AzureWorkload",
+                  "operation": "Backup",
+                  "status": "Completed",
+                  "startTime": "2027-01-12T04:00:00Z",
+                  "endTime": "2027-01-12T04:12:00Z"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://kv-demo-web.vault.azure.net/secrets?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "https://kv-demo-web.vault.azure.net/secrets/booking-db",
+                "attributes": {
+                  "enabled": true,
+                  "created": 1767225600,
+                  "exp": 1819756800
+                }
+              },
+              {
+                "id": "https://kv-demo-web.vault.azure.net/secrets/payment-api",
+                "attributes": {
+                  "enabled": true,
+                  "created": 1767225600,
+                  "exp": 1813017600
+                }
+              }
+            ],
+            "nextLink": null
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://kv-demo-web.vault.azure.net/certificates?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "https://kv-demo-web.vault.azure.net/certificates/shop-example-com",
+                "attributes": {
+                  "enabled": true,
+                  "created": 1767225600,
+                  "exp": 1818720000
+                }
+              }
+            ],
+            "nextLink": null
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://graph.microsoft.com/v1.0/applications?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "sample-1",
+                "appId": "11111111-1111-1111-1111-111111111111",
+                "displayName": "demo-shop",
+                "passwordCredentials": [
+                  {
+                    "keyId": "sample-secret",
+                    "displayName": null,
+                    "endDateTime": "2027-10-01T00:00:00Z",
+                    "hint": null
+                  }
+                ],
+                "keyCredentials": []
+              },
+              {
+                "id": "sample-2",
+                "appId": "22222222-2222-2222-2222-222222222222",
+                "displayName": "demo-reporting",
+                "passwordCredentials": [],
+                "keyCredentials": [
+                  {
+                    "keyId": "sample-cert",
+                    "displayName": null,
+                    "endDateTime": "2027-11-30T00:00:00Z",
+                    "key": null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://dev.azure.com/demo/demo/_apis/build/definitions?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "count": 1,
+            "value": [
+              {
+                "id": 4,
+                "name": "Shop - deploy"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://dev.azure.com/demo/demo/_apis/build/builds?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "count": 2,
+            "value": [
+              {
+                "id": 812,
+                "status": "completed",
+                "result": "succeeded",
+                "finishTime": "2027-01-11T19:20:00Z",
+                "sourceBranch": "refs/heads/main",
+                "reason": "schedule",
+                "definition": {
+                  "id": 4,
+                  "name": "Shop - deploy"
+                }
+              },
+              {
+                "id": 811,
+                "status": "completed",
+                "result": "succeeded",
+                "finishTime": "2027-01-11T18:05:00Z",
+                "sourceBranch": "refs/heads/main",
+                "reason": "schedule",
+                "definition": {
+                  "id": 5,
+                  "name": "Booking - tests"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/healthOverviews?*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "service": "Exchange Online",
+                "id": "ExchangeOnline",
+                "status": "serviceOperational",
+                "issues": []
+              },
+              {
+                "service": "Microsoft Teams",
+                "id": "MicrosoftTeams",
+                "status": "serviceOperational",
+                "issues": []
+              },
+              {
+                "service": "SharePoint Online",
+                "id": "SharePointOnline",
+                "status": "serviceOperational",
+                "issues": []
+              },
+              {
+                "service": "OneDrive for Business",
+                "id": "OneDriveforBusiness",
+                "status": "serviceOperational",
+                "issues": []
+              },
+              {
+                "service": "Microsoft Entra",
+                "id": "MicrosoftEntra",
+                "status": "serviceOperational",
+                "issues": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

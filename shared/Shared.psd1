@@ -16,6 +16,7 @@
         'Get-GroupResource'
         'Get-LookBack'
         'Get-PortalLink'
+        'Get-ShortHash'
         'Get-Text'
         'Import-PreviousState'
         'Import-Setting'

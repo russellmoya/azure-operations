@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "date": "2027-01-11T10:10:00Z",
+  "items": [
+    {
+      "id": "backup:rsv-demo:azureiaasvm/vm-demo-files",
+      "check": "Backups",
+      "level": "Critical",
+      "what": "Backup failed: vm-demo-files, in rsv-demo",
+      "since": "2027-01-11T03:00:00Z",
+      "firstSeen": "2027-01-11T10:10:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "alert:/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-demo-data/providers/microsoft.insights/metricalerts/orders database - storage above 80 percent|/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-demo-data/providers/microsoft.sql/servers/sql-demo/databases/orders",
+      "check": "AzureAlerts",
+      "level": "Attention",
+      "what": "Active alert: Orders database - storage above 80 percent, on orders (severity 2)",
+      "since": "2027-01-09T14:25:00Z",
+      "firstSeen": "2027-01-11T10:10:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "vault:kv-demo-web:certificates:shop-example-com",
+      "check": "KeyVaultExpirations",
+      "level": "Attention",
+      "what": {
+        "en": "A certificate expires soon: shop-example-com, in kv-demo-web (on 2027-01-29, days left: 18)",
+        "fr": "Un certificat expire bientôt : shop-example-com, dans kv-demo-web (le 2027-01-29, jours restants : 18)"
+      },
+      "since": "2026-12-30T00:00:00Z",
+      "firstSeen": "2026-12-30T10:10:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "vault:kv-demo-web:secrets:payment-api",
+      "check": "KeyVaultExpirations",
+      "level": "Critical",
+      "what": "A secret expires soon: payment-api, in kv-demo-web (on 2027-01-16, days left: 5)",
+      "since": "2026-12-17T17:00:00Z",
+      "firstSeen": "2026-12-18T10:10:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "vault:kv-demo-web:secrets:booking-db",
+      "check": "KeyVaultExpirations",
+      "level": "Attention",
+      "what": "A secret expires soon: booking-db, in kv-demo-web (on 2027-01-30, days left: 19)",
+      "since": "2026-12-31T17:00:00Z",
+      "firstSeen": "2027-01-01T10:10:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "entra:11111111-1111-1111-1111-111111111111:sample-secret",
+      "check": "EntraCredentials",
+      "level": "Attention",
+      "what": "A secret of the Entra app demo-shop expires soon (on 2027-02-05, days left: 25)",
+      "since": "2027-01-06T17:00:00Z",
+      "firstSeen": "2027-01-07T10:10:00Z",
+      "cannotRun": false
+    }
+  ]
+}
