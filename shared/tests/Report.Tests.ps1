@@ -55,6 +55,15 @@ Describe 'Invoke-Check' {
     It 'keeps what was found before the error' {
         (Invoke-TestCheck "$good`nStop-Check -Reason Timeout").Items.Count | Should -Be 2
     }
+    It 'gives a useful link when a check cannot run: <Reason> <Detail>' -ForEach @(
+        @{ Reason = 'NothingConfigured'; Detail = 'SubscriptionId'; Link = 'https://portal.azure.com/#browse/resourcegroups' }
+        @{ Reason = 'NothingConfigured'; Detail = 'AzureDevOps.Project'; Link = 'https://dev.azure.com/' }
+        @{ Reason = 'SignIn'; Detail = 'AzureDevOps'; Link = 'https://status.dev.azure.com/' }
+        @{ Reason = 'Timeout'; Detail = 'graph.microsoft.com'; Link = 'https://status.cloud.microsoft/' }
+        @{ Reason = 'Timeout'; Detail = 'management.azure.com'; Link = 'https://azure.status.microsoft/' }
+    ) {
+        (Invoke-TestCheck "Stop-Check -Reason $Reason -Detail $Detail").Items[0].Link | Should -Be $Link
+    }
     It 'fails when a check returns something else than an item' {
         (Invoke-TestCheck '"oops"').Status | Should -Be 'Failed'
     }

@@ -2,17 +2,15 @@ function Import-Setting {
     <#
     .SYNOPSIS
         Reads the settings file and refuses it, with a clear list, if something is wrong.
+        An empty value is accepted: it only stops the checks that need it. See Assert-Setting.
     .PARAMETER ChecksFolder
         Folder of the checks. Each check must be in the settings, on or off, so none is forgotten silently.
-    .PARAMETER AllowExample
-        Accepts the example subscription. Used by the demo mode only.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
     param(
         [Parameter(Mandatory)] [string] $Path,
-        [Parameter(Mandatory)] [string] $ChecksFolder,
-        [switch] $AllowExample
+        [Parameter(Mandatory)] [string] $ChecksFolder
     )
 
     $settings = Import-PowerShellDataFile -LiteralPath $Path
@@ -27,15 +25,14 @@ function Import-Setting {
         if (-not [System.TimeZoneInfo]::TryFindSystemTimeZoneById($settings.TimeZone, [ref]$zone)) { $errors.Add('TimeZone is unknown.') }
 
         $id = [guid]::Empty
-        if (-not [guid]::TryParse($settings.SubscriptionId, [ref]$id)) { $errors.Add('SubscriptionId is not valid.') }
-        elseif ($id -eq [guid]::Empty -and -not $AllowExample) { $errors.Add('SubscriptionId still has the example value.') }
+        if ($settings.SubscriptionId -and -not [guid]::TryParse($settings.SubscriptionId, [ref]$id)) { $errors.Add('SubscriptionId is not valid.') }
 
         foreach ($key in 'ExpirationDays', 'ExpirationCriticalDays', 'OldExpiredDays', 'AppMaxSeconds', 'SecondTryWaitSeconds') {
             $limit = $settings.Limits[$key]
             if ($limit -isnot [int] -and $limit -isnot [double] -or $limit -lt 0) { $errors.Add("Limits.$key must be a positive number.") }
         }
-        foreach ($key in 'OrganizationUrl', 'Project') {
-            if (-not $settings.AzureDevOps[$key]) { $errors.Add("AzureDevOps.$key is missing.") }
+        if ($settings.AzureDevOps['OrganizationUrl'] -and $settings.AzureDevOps['OrganizationUrl'] -notmatch '^https://') {
+            $errors.Add('AzureDevOps.OrganizationUrl must be a full address, starting with https://.')
         }
 
         foreach ($app in $settings.Apps) {

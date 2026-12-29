@@ -10,6 +10,9 @@ One folder per task. PowerShell 7.4 or later, Pester 5 tests.
   sends GET. Do not add Az, Microsoft.Graph or other cloud modules.
 - Functions used by checks live in `shared/`. Checks contain no functions.
 - A check that cannot run is critical. Never catch an error and return nothing.
+- A check starts with `Assert-Setting` for each setting that it needs.
+- No test depends on the values of `01-daily-health/settings.psd1`: a person changes
+  them. Tests use `demo/settings.psd1`.
 - An empty answer is not good news by itself. First prove that access works.
 - No secret in any file. No personal data in reports or logs: copy only the
   fields you need, never whole API answers or raw error messages.

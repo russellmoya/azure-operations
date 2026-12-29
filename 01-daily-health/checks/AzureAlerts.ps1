@@ -6,6 +6,7 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'AzureAlerts'
+Assert-Setting -Context $Context -Name SubscriptionId
 
 # Without timeRange, Azure returns one day only. 30 days is the longest it accepts.
 $uri = "https://management.azure.com/subscriptions/$($Context.Settings.SubscriptionId)/providers/Microsoft.AlertsManagement/alerts?api-version=2019-03-01&monitorCondition=Fired&timeRange=30d&pageCount=250"
