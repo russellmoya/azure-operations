@@ -174,13 +174,17 @@ Open a terminal in this repository. Everything works without a network.
 | 1:20 | `./02-employee-lifecycle/Start-EmployeeLifecycle.ps1 -Demo UrgentDeparture -Apply` | "One person leaves now. Block and close the sessions first, everything else after. The next HR file cannot open this account again." |
 | 1:40 | Show [Send-Change.ps1](functions/Send-Change.ps1) and [pipeline.yml](pipeline.yml) | "All changes go through one door that checks the rules again. The real lock is outside the code: an approval on the connection, because a branch can change a script." |
 
-If someone asks "is it in production?": it was tested with an invented tenant and a fake network, never
-with a real one.
+If someone asks "is it in production?": no. Reading was tried on a real test tenant. Changes were only
+tested with an invented tenant and a fake network.
 
 ## Limits
 
-- Never run on a real tenant. Check this first: that the job token can read the checks of the
-  environment. If it cannot, the script changes nothing and says so.
+- It has never changed a real tenant. Tried on a real one, reading only: the sign-in, the domain, the
+  licences, the accounts, the active roles, and the stop when a group does not exist.
+- To check first in the pipeline: that the job token can read the checks of the environment. If it
+  cannot, the script changes nothing and says so.
+- With your own sign-in (`az login`), a plan stops if the tenant has Entra ID P2: Microsoft does not let the
+  Azure CLI read eligible roles. Make the plan in the pipeline.
 - Not seen: roles that a person can activate in Azure or through a group (PIM), subscriptions that are
   not in the settings, owners of a group that can hold a role, and apps given directly to a person.
 - Groups with their own rule, from the local directory, or mailing lists: the report lists them, a person

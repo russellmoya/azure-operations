@@ -12,6 +12,7 @@
 .EXAMPLE
     ./Start-EmployeeLifecycle.ps1
     Shows the plan with settings.psd1, employees.csv and the sign-in of the Azure CLI. Changes nothing.
+    If the tenant has Entra ID P2, use the pipeline: the Azure CLI cannot read eligible roles.
 .PARAMETER Apply
     Makes the changes. Works only in the pipeline, in the approval environment, with -ApprovedPlan.
 .PARAMETER Urgent
