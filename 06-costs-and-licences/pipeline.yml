@@ -1,0 +1,72 @@
+# Costs and licences report, read-only. Setup: README.md, "Use it with your own Azure"
+#
+# WHEN: every Monday at 9:20 UTC, and by hand with "Run pipeline".
+#
+#   Winter (UTC-5): 4:20 in Montreal
+#   Summer (UTC-4): 5:20 in Montreal
+#
+# Azure DevOps schedules always use UTC and ignore clock changes. The report is always ready before 7:00, and
+# this run ends before the daily health report starts (10:10 UTC). A test checks this for every Monday of two years.
+
+trigger: none
+pr: none
+
+schedules:
+  - cron: '20 9 * * 1'
+    displayName: Monday, before 7:00 in Montreal
+    branches:
+      include:
+        - main
+    # Without this line, Azure DevOps skips the run when the code has not changed.
+    always: true
+
+pool:
+  vmImage: ubuntu-24.04
+
+jobs:
+  - job: CostReview
+    displayName: Costs and licences report
+    timeoutInMinutes: 30
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        persistCredentials: false
+
+      # Until a first report exists, this step shows the error "No builds currently exist" or
+      # "Artifact costs-and-licences was not found". This is normal, and the run continues.
+      - task: DownloadPipelineArtifact@2
+        displayName: Get the previous report
+        continueOnError: true
+        inputs:
+          buildType: specific
+          project: $(System.TeamProjectId)
+          definition: $(System.DefinitionId)
+          buildVersionToDownload: latestFromBranch
+          branchName: refs/heads/main
+          # A report with a critical item is a failed run. It is still the previous report.
+          allowPartiallySucceededBuilds: true
+          allowFailedBuilds: true
+          artifactName: costs-and-licences
+          targetPath: $(Pipeline.Workspace)/previous
+
+      # Signs in without a password, shows the report on the run page, and fails if a budget is
+      # exceeded or a check cannot run. Azure DevOps then sends the email.
+      - task: AzureCLI@2
+        displayName: Read the costs and the licences, and write the report
+        inputs:
+          azureSubscription: azure-costs-and-licences
+          scriptType: pscore
+          scriptLocation: scriptPath
+          scriptPath: 06-costs-and-licences/Start-CostReview.ps1
+          arguments: >-
+            -PreviousState "$(Pipeline.Workspace)/previous/state.json"
+            -OutputFolder "$(Build.ArtifactStagingDirectory)/costs-and-licences"
+            -FailOnCritical
+
+      - task: PublishPipelineArtifact@1
+        displayName: Keep the report for next week
+        # The script says when a report exists. Without one, this step is skipped.
+        condition: and(succeededOrFailed(), eq(variables['ReportWritten'], 'true'))
+        inputs:
+          targetPath: $(Build.ArtifactStagingDirectory)/costs-and-licences
+          artifact: costs-and-licences

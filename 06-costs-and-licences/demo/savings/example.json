@@ -1,0 +1,445 @@
+{
+  "costs": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Web/serverfarms/asp-demo-old",
+      "service": "Azure App Service",
+      "perDay": 2.9
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Compute/disks/disk-demo-old",
+      "service": "Storage",
+      "perDay": 2.6
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Network/publicIPAddresses/pip-demo-old",
+      "service": "Virtual Network",
+      "perDay": 0.16
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking/providers/Microsoft.OperationalInsights/workspaces/log-demo-booking",
+      "service": "Log Analytics",
+      "perDay": 1.1,
+      "to": "2027-01-10"
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking/providers/Microsoft.OperationalInsights/workspaces/log-demo-booking",
+      "service": "Log Analytics",
+      "perDay": 9.5,
+      "from": "2027-01-11"
+    }
+  ],
+  "loads": [{"plan": "asp-demo-shop", "cpu": 31, "cpuMinute": 58, "memory": 36, "memoryMinute": 41}],
+  "replies": [
+    {
+      "url": "*/resourcegroups?api-version*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-shop",
+                "name": "rg-demo-shop",
+                "location": "canadacentral",
+                "tags": {"project": "shop"}
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking",
+                "name": "rg-demo-booking",
+                "location": "canadacentral",
+                "tags": {"project": "booking"}
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-files",
+                "name": "rg-demo-files",
+                "location": "canadacentral",
+                "tags": {"project": "files"}
+              },
+              {"id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old", "name": "rg-demo-old", "location": "canadacentral"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/resources?api-version*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-shop/providers/Microsoft.Web/serverfarms/asp-demo-shop",
+                "name": "asp-demo-shop",
+                "type": "Microsoft.Web/serverfarms",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-shop/providers/Microsoft.Web/sites/app-demo-shop",
+                "name": "app-demo-shop",
+                "type": "Microsoft.Web/sites",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-shop/providers/Microsoft.Sql/servers/sql-demo-shop",
+                "name": "sql-demo-shop",
+                "type": "Microsoft.Sql/servers",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-shop/providers/Microsoft.Sql/servers/sql-demo-shop/databases/orders",
+                "name": "sql-demo-shop/orders",
+                "type": "Microsoft.Sql/servers/databases",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking/providers/Microsoft.Web/serverfarms/asp-demo-booking",
+                "name": "asp-demo-booking",
+                "type": "Microsoft.Web/serverfarms",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking/providers/Microsoft.Web/sites/app-demo-booking",
+                "name": "app-demo-booking",
+                "type": "Microsoft.Web/sites",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking/providers/Microsoft.OperationalInsights/workspaces/log-demo-booking",
+                "name": "log-demo-booking",
+                "type": "Microsoft.OperationalInsights/workspaces",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-files/providers/Microsoft.Compute/virtualMachines/vm-demo-files",
+                "name": "vm-demo-files",
+                "type": "Microsoft.Compute/virtualMachines",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-files/providers/Microsoft.Compute/disks/disk-demo-files",
+                "name": "disk-demo-files",
+                "type": "Microsoft.Compute/disks",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-files/providers/Microsoft.Network/publicIPAddresses/pip-demo-files",
+                "name": "pip-demo-files",
+                "type": "Microsoft.Network/publicIPAddresses",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Web/serverfarms/asp-demo-old",
+                "name": "asp-demo-old",
+                "type": "Microsoft.Web/serverfarms",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Compute/disks/disk-demo-old",
+                "name": "disk-demo-old",
+                "type": "Microsoft.Compute/disks",
+                "location": "canadacentral"
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Network/publicIPAddresses/pip-demo-old",
+                "name": "pip-demo-old",
+                "type": "Microsoft.Network/publicIPAddresses",
+                "location": "canadacentral"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/Microsoft.Web/serverfarms?api-version*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-shop/providers/Microsoft.Web/serverfarms/asp-demo-shop",
+                "name": "asp-demo-shop",
+                "type": "Microsoft.Web/serverfarms",
+                "location": "Canada Central",
+                "sku": {"name": "P1v3", "tier": "PremiumV3", "capacity": 3},
+                "properties": {"numberOfSites": 1, "reserved": true}
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-booking/providers/Microsoft.Web/serverfarms/asp-demo-booking",
+                "name": "asp-demo-booking",
+                "type": "Microsoft.Web/serverfarms",
+                "location": "Canada Central",
+                "sku": {"name": "B2", "tier": "Basic", "capacity": 1},
+                "properties": {"numberOfSites": 1, "reserved": true}
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Web/serverfarms/asp-demo-old",
+                "name": "asp-demo-old",
+                "type": "Microsoft.Web/serverfarms",
+                "location": "Canada Central",
+                "sku": {"name": "S1", "tier": "Standard", "capacity": 1},
+                "properties": {"numberOfSites": 0, "reserved": true}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {"url": "*/asp-demo-old/sites?*", "replies": [{"status": 200, "body": {"value": []}}]},
+    {
+      "url": "*/Microsoft.Compute/disks?api-version*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-files/providers/Microsoft.Compute/disks/disk-demo-files",
+                "name": "disk-demo-files",
+                "type": "Microsoft.Compute/disks",
+                "location": "canadacentral",
+                "sku": {"name": "Premium_LRS"},
+                "properties": {"diskState": "Attached", "diskSizeGB": 128, "timeCreated": "2026-03-02T14:00:00Z", "LastOwnershipUpdateTime": "2026-03-02T14:10:00Z"}
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Compute/disks/disk-demo-old",
+                "name": "disk-demo-old",
+                "type": "Microsoft.Compute/disks",
+                "location": "canadacentral",
+                "sku": {"name": "Premium_LRS"},
+                "properties": {"diskState": "Unattached", "diskSizeGB": 512, "timeCreated": "2026-03-02T14:00:00Z", "LastOwnershipUpdateTime": "2026-10-02T18:30:00Z"}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/Microsoft.Network/publicIPAddresses?api-version*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-files/providers/Microsoft.Network/publicIPAddresses/pip-demo-files",
+                "name": "pip-demo-files",
+                "type": "Microsoft.Network/publicIPAddresses",
+                "location": "canadacentral",
+                "sku": {"name": "Standard"},
+                "properties": {"ipConfiguration": {"id": "nic-demo-files"}}
+              },
+              {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo-old/providers/Microsoft.Network/publicIPAddresses/pip-demo-old",
+                "name": "pip-demo-old",
+                "type": "Microsoft.Network/publicIPAddresses",
+                "location": "canadacentral",
+                "sku": {"name": "Standard"},
+                "properties": {}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/subscribedSkus",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000003",
+                "skuPartNumber": "SPE_E3",
+                "appliesTo": "User",
+                "capabilityStatus": "Enabled",
+                "consumedUnits": 9,
+                "prepaidUnits": {"enabled": 13}
+              },
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000001",
+                "skuPartNumber": "EXCHANGESTANDARD",
+                "appliesTo": "User",
+                "capabilityStatus": "Enabled",
+                "consumedUnits": 4,
+                "prepaidUnits": {"enabled": 4}
+              },
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000007",
+                "skuPartNumber": "VISIOCLIENT",
+                "appliesTo": "User",
+                "capabilityStatus": "Enabled",
+                "consumedUnits": 1,
+                "prepaidUnits": {"enabled": 3}
+              },
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000009",
+                "skuPartNumber": "FLOW_FREE",
+                "appliesTo": "User",
+                "capabilityStatus": "Enabled",
+                "consumedUnits": 4,
+                "prepaidUnits": {"enabled": 10000}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/directory/subscriptions",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000003",
+                "skuPartNumber": "SPE_E3",
+                "status": "Enabled",
+                "isTrial": false,
+                "totalLicenses": 13,
+                "nextLifecycleDateTime": "2027-03-14T00:00:00Z"
+              },
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000001",
+                "skuPartNumber": "EXCHANGESTANDARD",
+                "status": "Enabled",
+                "isTrial": false,
+                "totalLicenses": 4,
+                "nextLifecycleDateTime": "2027-06-30T00:00:00Z"
+              },
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000007",
+                "skuPartNumber": "VISIOCLIENT",
+                "status": "Enabled",
+                "isTrial": false,
+                "totalLicenses": 3,
+                "nextLifecycleDateTime": "2027-05-02T00:00:00Z"
+              },
+              {
+                "skuId": "aaaaaaaa-0000-0000-0000-000000000009",
+                "skuPartNumber": "FLOW_FREE",
+                "status": "Enabled",
+                "isTrial": false,
+                "totalLicenses": 10000,
+                "nextLifecycleDateTime": "2027-12-31T00:00:00Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/transitiveMembers*",
+      "replies": [{"status": 200, "body": {"value": [{"id": "bbbbbbbb-0000-0000-0000-000000000005"}, {"id": "bbbbbbbb-0000-0000-0000-000000000008"}]}}]
+    },
+    {
+      "url": "*/users?$select=id,accountEnabled*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000001",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [
+                  {"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []},
+                  {"skuId": "aaaaaaaa-0000-0000-0000-000000000007", "disabledPlans": []},
+                  {"skuId": "aaaaaaaa-0000-0000-0000-000000000009", "disabledPlans": []}
+                ]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000002",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}, {"skuId": "aaaaaaaa-0000-0000-0000-000000000001", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000003",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}, {"skuId": "aaaaaaaa-0000-0000-0000-000000000001", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000004",
+                "accountEnabled": false,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000005",
+                "accountEnabled": false,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000006",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000007",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000008",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000009",
+                "accountEnabled": false,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000003", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000010",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000001", "disabledPlans": []}]
+              },
+              {
+                "id": "bbbbbbbb-0000-0000-0000-000000000011",
+                "accountEnabled": true,
+                "createdDateTime": "2025-02-03T15:00:00Z",
+                "assignedLicenses": [{"skuId": "aaaaaaaa-0000-0000-0000-000000000001", "disabledPlans": []}]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "url": "*/users?$select=id,signInActivity*",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "value": [
+              {"id": "bbbbbbbb-0000-0000-0000-000000000001", "signInActivity": {"lastSuccessfulSignInDateTime": "2027-01-15T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000002", "signInActivity": {"lastSuccessfulSignInDateTime": "2027-01-14T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000003", "signInActivity": {"lastSuccessfulSignInDateTime": "2027-01-15T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000004", "signInActivity": {"lastSuccessfulSignInDateTime": "2026-08-20T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000005"},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000006", "signInActivity": {"lastSuccessfulSignInDateTime": "2026-11-07T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000007", "signInActivity": {"lastSuccessfulSignInDateTime": "2026-08-31T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000008", "signInActivity": {"lastSuccessfulSignInDateTime": "2026-10-10T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000009", "signInActivity": {"lastSuccessfulSignInDateTime": "2026-06-12T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000010", "signInActivity": {"lastSuccessfulSignInDateTime": "2027-01-12T14:20:00Z"}},
+              {"id": "bbbbbbbb-0000-0000-0000-000000000011", "signInActivity": {"lastSuccessfulSignInDateTime": "2027-01-16T14:20:00Z"}}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
