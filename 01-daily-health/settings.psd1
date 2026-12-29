@@ -25,8 +25,9 @@
     Apps           = @(
         @{ Name = 'LMS website'; Address = 'https://app-inspirsa-lms-web-preprod.azurewebsites.net/' }
         @{ Name = 'LMS API'; Address = 'https://app-inspirsa-lms-api-preprod.azurewebsites.net/health' }
-
-        # Missing: the ticketing website and API. Azure added letters to their addresses.
+        # Azure added the letters. They may change if the apps are deleted and created again.
+        @{ Name = 'Ticketing website'; Address = 'https://app-ticketing-portal-preprod-d8cpa3bqfvbuf4dn.westus2-01.azurewebsites.net/' }
+        @{ Name = 'Ticketing API'; Address = 'https://app-ticketing-api-preprod-gec3b3fpabb6andc.westus2-01.azurewebsites.net/health' }
 
         # After the first deployment of the rental platform:
         # @{ Name = 'Rental website'; Address = 'https://app-inspirsa-rental-portal-preprod.azurewebsites.net/' }
