@@ -19,7 +19,6 @@ One folder per task. PowerShell 7.4 or later, Pester 5 tests.
 ## Commands
 
     Invoke-Pester ./shared/tests, ./01-daily-health/tests
-    Invoke-ScriptAnalyzer . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
     ./01-daily-health/Start-DailyHealth.ps1 -Demo Problems
 
 If a demo report changes on purpose, update the expected files with

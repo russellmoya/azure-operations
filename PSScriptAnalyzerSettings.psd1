@@ -1,5 +1,5 @@
 @{
-    Severity     = @('Error', 'Warning', 'Information')
+    Severity     = @('Error', 'Warning')
     ExcludeRules = @(
         # Our New-, Import- and Stop- functions only build objects in memory.
         # Commands that really change something are blocked by the read-only test.

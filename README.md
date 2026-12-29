@@ -27,8 +27,7 @@ You need PowerShell 7.4 or later. No Azure account, no sign-in.
 Install-PSResource Pester, PSScriptAnalyzer -Scope CurrentUser
 Import-Module Pester -MinimumVersion 5.0
 Invoke-Pester ./shared/tests, ./01-daily-health/tests
-Invoke-ScriptAnalyzer . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
 ```
 
-Every pull request runs the tests, the style check and a secret search on GitHub.
-These never connect to Azure.
+The style check is one of the tests. Every pull request runs all of them on GitHub,
+plus a secret search. These never connect to Azure.
