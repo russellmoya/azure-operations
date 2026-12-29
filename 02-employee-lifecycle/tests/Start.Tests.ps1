@@ -14,9 +14,14 @@ BeforeAll {
     . "$PSScriptRoot/helpers/New-DemoContext.ps1"
 
     # A test must never use the environment of a real pipeline.
-    $names = 'TF_BUILD', 'ENVIRONMENT_NAME', 'ENVIRONMENT_ID', 'BUILD_BUILDID', 'SYSTEM_COLLECTIONURI', 'SYSTEM_TEAMPROJECT', 'SYSTEM_ACCESSTOKEN'
+    $names = 'TF_BUILD', 'ENVIRONMENT_NAME', 'ENVIRONMENT_ID', 'BUILD_BUILDID', 'SYSTEM_COLLECTIONURI', 'SYSTEM_TEAMPROJECT', 'SYSTEM_ACCESSTOKEN', 'AZURE_CONFIG_DIR'
     $saved = @{}
     foreach ($name in $names) { $saved[$name] = [Environment]::GetEnvironmentVariable($name); [Environment]::SetEnvironmentVariable($name, $null) }
+
+    # An empty folder: whatever happens, a test cannot use the Azure sign-in of the person who runs it.
+    $env:AZURE_CONFIG_DIR = "$TestDrive/no-sign-in"
+    # The scripts load the modules again. Here they must keep these ones, with their fake network.
+    Mock Import-Module {}
 
     # No test may reach the network or the Azure CLI. A test that needs them replaces these.
     Mock -ModuleName Shared Invoke-WebRequest { throw 'network' }
@@ -54,6 +59,18 @@ Describe 'Demo' {
         $run = Invoke-Script Start-EmployeeLifecycle ($Options + @{ Demo = 'Week' })
         $run.Report | Should -Match '^\*\*Nothing was changed\.'
         "$($run.Folder)/plan.json" | Should -Exist
+    }
+    It 'a terminal that is still open uses the new functions, not those of an older version' {
+        $folder = "$PSScriptRoot/.."
+        $log = pwsh -NoProfile -Command @(
+            "Import-Module '$folder/functions/Lifecycle.psd1';"
+            "& (Get-Module Lifecycle) { function script:New-LifecycleContext { throw 'older version' } };"
+            "& '$folder/Start-EmployeeLifecycle.ps1' -Demo Week -OutputFolder '$TestDrive/open';"
+            "& '$folder/Start-WeeklyComparison.ps1' -Demo -OutputFolder '$TestDrive/open'"
+        ) *>&1 | Out-String
+        $log | Should -Match 'Plan to approve: departures 1, role changes 1, arrivals 1'
+        $log | Should -Match '5 items need attention'
+        $log | Should -Not -Match 'older version'
     }
     It 'started as a program, "What if" shows no name' {
         # In this case, the preference of the script reaches every module, and PowerShell prints whole objects.

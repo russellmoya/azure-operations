@@ -20,8 +20,9 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot '../shared/Shared.psd1')
-Import-Module (Join-Path $PSScriptRoot 'functions/Lifecycle.psd1')
+# -Force: a terminal that is still open must not keep the functions of an older version.
+Import-Module (Join-Path $PSScriptRoot '../shared/Shared.psd1') -Force
+Import-Module (Join-Path $PSScriptRoot 'functions/Lifecycle.psd1') -Force
 
 $folder = $Demo ? (Join-Path $PSScriptRoot 'demo') : $PSScriptRoot
 $tenant = $Demo ? (Get-Content (Join-Path $folder 'tenant.json') -Raw | ConvertFrom-Json) : $null
