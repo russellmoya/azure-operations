@@ -1,0 +1,10 @@
+# Generated reports
+output/
+# Test results
+testResults.xml
+# Local files that may hold private values
+*.local.psd1
+.env
+*.pfx
+*.pem
+*.key

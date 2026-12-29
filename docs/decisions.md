@@ -1,0 +1,24 @@
+# Design decisions
+
+| Decision | Why |
+|---|---|
+| One function sends every network request, GET only | "Read-only" becomes easy to test and to explain |
+| No Az or Graph modules | Nothing to install in the pipeline, and no write commands within reach |
+| Tokens go only to known Microsoft addresses | A wrong link in an answer cannot leak a token |
+| Settings in a `.psd1` file | Allows comments, and PowerShell reads it as data without running it |
+| One UTC schedule, 10:10 | Before 7:00 in Montreal in winter and in summer, with nothing to edit |
+| Look back 24 hours, or to the previous report if older | On Monday, the weekend is covered |
+| Look back further for a failure that is still open | A failure is "solved" only after a later success, not because time passed |
+| Earlier items become "not verified" when their check cannot run | "Solved" must be proven |
+| Pipeline failures are "attention" | A failed test build should not fail the morning run |
+| This pipeline ignores its own failures | Otherwise one critical item would cause a new item the next day |
+| Azure alerts and Azure service health are two checks, as are Key Vault and Entra | Each can fail or be turned off alone |
+
+## Known limits
+
+- If Azure DevOps is down or the schedule is off, there is no report and no
+  email. **No report does not mean that all is fine.**
+- Azure returns fired alerts for 30 days at most. Older ones are not shown.
+- Open backup and pipeline failures are followed for 30 days at most.
+- Only the public Azure cloud is supported.
+- Alert, incident and resource names stay in their original language.
