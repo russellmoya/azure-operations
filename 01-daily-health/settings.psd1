@@ -10,18 +10,27 @@
     TimeZone       = 'America/Toronto'
 
     # Example: '11111111-2222-3333-4444-555555555555'
-    SubscriptionId = ''
+    SubscriptionId = '6cbb2a18-5cae-4325-953a-9532011fc710'
 
-    # Example: @('rg-web', 'rg-data')
-    ResourceGroups = @()
+    # A group that does not exist is critical. After their first deployment, add
+    # 'rg-rental-preprod' and 'rg-claims-preprod'.
+    ResourceGroups = @('rg-lms-preprod', 'rg-ticketing-preprod')
 
     # Azure problems in other regions are ignored. Empty list = every region.
-    Regions        = @('canadacentral', 'canadaeast')
+    # LMS is in the two Canadian regions, ticketing in West US 2.
+    Regions        = @('canadacentral', 'canadaeast', 'westus2')
 
-    # One line per app, without the "#" of the examples. MaxSeconds and ExpectedStatus are optional.
+    # One line per app. MaxSeconds and ExpectedStatus are optional, such as: MaxSeconds = 1.5; ExpectedStatus = 204
+    # For an API, use its /health page: it never wakes the database, which costs money while it is awake.
     Apps           = @(
-        # @{ Name = 'My site'; Address = 'https://my-site.example/' }
-        # @{ Name = 'My API'; Address = 'https://my-api.example/health'; MaxSeconds = 1.5; ExpectedStatus = 204 }
+        @{ Name = 'LMS website'; Address = 'https://app-inspirsa-lms-web-preprod.azurewebsites.net/' }
+        @{ Name = 'LMS API'; Address = 'https://app-inspirsa-lms-api-preprod.azurewebsites.net/health' }
+
+        # Missing: the ticketing website and API. Azure added letters to their addresses.
+
+        # After the first deployment of the rental platform:
+        # @{ Name = 'Rental website'; Address = 'https://app-inspirsa-rental-portal-preprod.azurewebsites.net/' }
+        # @{ Name = 'Rental API'; Address = 'https://app-inspirsa-rental-api-preprod.azurewebsites.net/health' }
     )
 
     # Empty = the project of the pipeline that runs this report. On your computer, both are needed.

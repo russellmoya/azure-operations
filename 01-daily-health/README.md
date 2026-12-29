@@ -161,6 +161,7 @@ keeps the place and explains the rules to follow before connecting a service.
 - Names are shown as they are. Avoid a person's name in the name of a resource, app or pipeline.
 - Names of alerts, and incidents announced by Microsoft, stay in their original language.
 - Azure returns alerts of the last 30 days only. Close old ones by hand.
+- Pipelines of one Azure DevOps project only: by default, the one where this report runs.
 - "Backup failed" covers Azure Backup vaults. The automatic backups of Azure SQL or App
   Service do not appear there.
 - More in [docs/decisions.md](../docs/decisions.md).
