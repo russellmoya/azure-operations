@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "date": "2027-01-11T09:20:00Z",
+  "checks": {
+    "AzureCosts": "2027-01-11T09:20:00Z",
+    "AppServicePlans": "2027-01-11T09:20:00Z",
+    "UnattachedResources": "2027-01-11T09:20:00Z",
+    "MissingTags": "2027-01-11T09:20:00Z",
+    "Licences": "2027-01-11T09:20:00Z",
+    "InactiveAccounts": "2027-01-11T09:20:00Z"
+  },
+  "items": [
+    {
+      "id": "plan-empty:rg-demo-old/asp-demo-old",
+      "check": "AppServicePlans",
+      "level": "Attention",
+      "what": {"en": "App Service plan without an app: asp-demo-old (S1)", "fr": "Plan App Service sans application : asp-demo-old (S1)"},
+      "since": null,
+      "firstSeen": "2027-01-04T09:20:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "disk:rg-demo-old/disk-demo-old",
+      "check": "UnattachedResources",
+      "level": "Attention",
+      "what": {"en": "Disk without a machine: disk-demo-old (512 GB, Premium_LRS)", "fr": "Disque sans machine : disk-demo-old (512 Go, Premium_LRS)"},
+      "since": null,
+      "firstSeen": "2026-12-21T09:20:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "licence-blocked:spe_e3",
+      "check": "Licences",
+      "level": "Attention",
+      "what": {"en": "Licences on blocked accounts: 1 of Microsoft 365 E3", "fr": "Licences sur des comptes bloqués : 1 de Microsoft 365 E3"},
+      "since": null,
+      "firstSeen": "2027-01-11T09:20:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "tags:rg-demo-files",
+      "check": "MissingTags",
+      "level": "Attention",
+      "what": {"en": "Resources without a project: 3, in rg-demo-files", "fr": "Ressources sans projet : 3, dans rg-demo-files"},
+      "since": null,
+      "firstSeen": "2027-01-04T09:20:00Z",
+      "cannotRun": false
+    }
+  ],
+  "usualLevels": {}
+}

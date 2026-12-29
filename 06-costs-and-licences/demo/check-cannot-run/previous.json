@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "date": "2027-01-11T09:20:00Z",
+  "checks": {
+    "AzureCosts": "2027-01-11T09:20:00Z",
+    "AppServicePlans": "2027-01-11T09:20:00Z",
+    "UnattachedResources": "2027-01-11T09:20:00Z",
+    "MissingTags": "2027-01-11T09:20:00Z",
+    "Licences": "2027-01-11T09:20:00Z",
+    "InactiveAccounts": "2027-01-11T09:20:00Z"
+  },
+  "items": [
+    {
+      "id": "plan-empty:rg-demo-old/asp-demo-old",
+      "check": "AppServicePlans",
+      "level": "Attention",
+      "what": {"en": "App Service plan without an app: asp-demo-old (S1)", "fr": "Plan App Service sans application : asp-demo-old (S1)"},
+      "since": null,
+      "firstSeen": "2027-01-04T09:20:00Z",
+      "cannotRun": false
+    },
+    {
+      "id": "cost-increase:booking/log analytics",
+      "check": "AzureCosts",
+      "level": "Attention",
+      "what": {
+        "en": "Unusual increase: booking, Log Analytics (66.50 CAD in 7 days, usual: 7.70 CAD)",
+        "fr": "Hausse inhabituelle : booking, Log Analytics (66,50 CAD en 7 jours, d'habitude : 7,70 CAD)"
+      },
+      "since": null,
+      "firstSeen": "2027-01-11T09:20:00Z",
+      "cannotRun": false
+    }
+  ],
+  "usualLevels": {"cost-increase:booking/log analytics": 7.7}
+}

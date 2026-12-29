@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "date": "2027-01-11T09:20:00Z",
+  "checks": {
+    "AzureCosts": "2027-01-11T09:20:00Z",
+    "AppServicePlans": "2027-01-11T09:20:00Z",
+    "UnattachedResources": "2027-01-11T09:20:00Z",
+    "MissingTags": "2027-01-11T09:20:00Z",
+    "Licences": "2027-01-11T09:20:00Z",
+    "InactiveAccounts": "2027-01-11T09:20:00Z"
+  },
+  "items": [
+    {
+      "id": "tags:rg-demo-files",
+      "check": "MissingTags",
+      "level": "Attention",
+      "what": {"en": "Resources without a project: 3, in rg-demo-files", "fr": "Ressources sans projet : 3, dans rg-demo-files"},
+      "since": null,
+      "firstSeen": "2027-01-04T09:20:00Z",
+      "cannotRun": false
+    }
+  ],
+  "usualLevels": {}
+}
