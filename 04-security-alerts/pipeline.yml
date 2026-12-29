@@ -1,0 +1,73 @@
+# Security alerts report, read-only. Setup: 04-security-alerts/README.md
+#
+# WHEN: every 4 hours from Monday to Friday, in UTC, and by hand with "Run pipeline".
+#
+#   UTC                      2:00   6:00  10:00  14:00  18:00  22:00
+#   Montreal, winter (UTC-5) 21:00* 1:00   5:00   9:00  13:00  17:00
+#   Montreal, summer (UTC-4) 22:00* 2:00   6:00  10:00  14:00  18:00
+#   * the day before
+#
+# Nothing runs from Friday evening to Sunday evening. Urgent alerts must still come
+# directly from Defender or Sentinel: this report does not replace them.
+
+trigger: none
+pr: none
+
+schedules:
+  - cron: '0 2,6,10,14,18,22 * * 1-5'
+    displayName: Every 4 hours on weekdays
+    branches:
+      include:
+        - main
+    # Without this line, Azure DevOps skips the run when the code has not changed.
+    always: true
+
+pool:
+  vmImage: ubuntu-24.04
+
+jobs:
+  - job: SecurityAlerts
+    displayName: Security alerts report
+    timeoutInMinutes: 60
+    steps:
+      - checkout: self
+        fetchDepth: 1
+        persistCredentials: false
+
+      # There is nothing to download on the first run: a warning is normal that day.
+      - task: DownloadPipelineArtifact@2
+        displayName: Get the previous report
+        continueOnError: true
+        inputs:
+          buildType: specific
+          project: $(System.TeamProjectId)
+          definition: $(System.DefinitionId)
+          buildVersionToDownload: latestFromBranch
+          branchName: refs/heads/main
+          # A report with an urgent incident is a failed run. It is still the previous report.
+          allowPartiallySucceededBuilds: true
+          allowFailedBuilds: true
+          artifactName: security-alerts
+          targetPath: $(Pipeline.Workspace)/previous
+
+      # Signs in without a password, shows the report on the run page, and fails if
+      # something is urgent. Azure DevOps then sends the email.
+      - task: AzureCLI@2
+        displayName: Read, group and rank the alerts
+        inputs:
+          azureSubscription: azure-security-alerts
+          scriptType: pscore
+          scriptLocation: scriptPath
+          scriptPath: 04-security-alerts/Start-SecurityAlerts.ps1
+          arguments: >-
+            -PreviousState "$(Pipeline.Workspace)/previous/state.json"
+            -OutputFolder "$(Build.ArtifactStagingDirectory)/security-alerts"
+            -FailOnCritical
+
+      # Names and addresses are masked in these files.
+      - task: PublishPipelineArtifact@1
+        displayName: Keep the report for the next run
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: $(Build.ArtifactStagingDirectory)/security-alerts
+          artifact: security-alerts

@@ -1,0 +1,22 @@
+{
+    "replies": [
+        {
+            "url": "https://management.azure.com/*/Microsoft.SecurityInsights/incidents*",
+            "replies": [
+                {
+                    "status": 403,
+                    "body": {}
+                }
+            ]
+        },
+        {
+            "url": "https://graph.microsoft.com/v1.0/auditLogs/signIns*",
+            "replies": [
+                {
+                    "status": 0,
+                    "problem": "Timeout"
+                }
+            ]
+        }
+    ]
+}

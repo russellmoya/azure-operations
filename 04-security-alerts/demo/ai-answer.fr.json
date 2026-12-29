@@ -1,0 +1,21 @@
+{
+    "note": "Fictional answer, saved for the demo. No AI service is called. If a masked incident changes, its fingerprint changes and its text is refused.",
+    "summaries": [
+        {
+            "fingerprint": "10554401aa22",
+            "text": "Un compte d'administrateur a été utilisé depuis un pays inhabituel et un nouvel appareil, puis une méthode de connexion a été ajoutée. Quelqu'un essaie peut-être de garder l'accès."
+        },
+        {
+            "fingerprint": "b188ed9f24a0",
+            "text": "Utilisateur 2 s'est connecté depuis un pays inhabituel. Une règle de transfert, un téléchargement massif et un partage externe ont suivi en quelques heures."
+        },
+        {
+            "fingerprint": "39eed72c43aa",
+            "text": "Sur Appareil 3, des mots de passe ont été lus en mémoire, des sauvegardes supprimées, puis des fichiers modifiés comme par un rançongiciel. D'autres appareils peuvent suivre."
+        },
+        {
+            "fingerprint": "539a1ee06f9e",
+            "text": "Une personne a signalé un message comme hameçonnage. Son titre essaie de donner des ordres au lecteur, ce qui est déjà suspect."
+        }
+    ]
+}

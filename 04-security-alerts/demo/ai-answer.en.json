@@ -1,0 +1,21 @@
+{
+    "note": "Fictional answer, saved for the demo. No AI service is called. If a masked incident changes, its fingerprint changes and its text is refused.",
+    "summaries": [
+        {
+            "fingerprint": "a856325bed37",
+            "text": "An administrator account was used from an unusual country and a new device, then a new sign-in method was added. This often means that someone is trying to keep the access."
+        },
+        {
+            "fingerprint": "93e2402ab41b",
+            "text": "User 2 signed in from an unusual country. A mail forwarding rule, a mass download and an external share followed within a few hours."
+        },
+        {
+            "fingerprint": "b67fe4ef442a",
+            "text": "On Device 3, passwords were read from memory, backups were deleted, then files began to change like in a ransomware attack. Other devices may be next."
+        },
+        {
+            "fingerprint": "0e3f47318d30",
+            "text": "A person reported a message as phishing. Its title tries to give orders to the reader, which is itself suspicious."
+        }
+    ]
+}
