@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "date": "2027-01-11T10:10:00Z",
+  "checks": {
+    "ResourceHealth": "2027-01-11T10:10:00Z",
+    "AppAddresses": "2027-01-11T10:10:00Z",
+    "AzureAlerts": "2027-01-11T10:10:00Z",
+    "AzureServiceHealth": "2027-01-11T10:10:00Z",
+    "Backups": "2027-01-11T10:10:00Z",
+    "KeyVaultExpirations": "2027-01-11T10:10:00Z",
+    "EntraCredentials": "2027-01-11T10:10:00Z",
+    "Pipelines": "2027-01-11T10:10:00Z",
+    "Microsoft365Health": "2027-01-11T10:10:00Z"
+  },
+  "items": [
+    {
+      "id": "vault:kv-demo-web:secrets:payment-api",
+      "check": "KeyVaultExpirations",
+      "level": "Attention",
+      "what": {
+        "en": "A secret expires soon: payment-api, in kv-demo-web (on 2027-02-05, days left: 25)",
+        "fr": "Un secret expire bientôt : payment-api, dans kv-demo-web (le 2027-02-05, jours restants : 25)"
+      },
+      "since": "2027-01-06T17:00:00Z",
+      "firstSeen": "2027-01-07T10:10:00Z",
+      "cannotRun": false
+    }
+  ]
+}

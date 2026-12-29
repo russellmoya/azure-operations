@@ -1,0 +1,18 @@
+{
+  "about": "The Key Vault firewall refuses the report. The other checks still run.",
+  "replies": [
+    {
+      "url": "https://kv-demo-web.vault.azure.net/*",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "Forbidden"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
