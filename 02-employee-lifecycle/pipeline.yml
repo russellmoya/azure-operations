@@ -1,0 +1,135 @@
+# Employee lifecycle. Setup: 02-employee-lifecycle/README.md
+#
+# BY HAND: plan (changes nothing), apply, urgent-departure or comparison.
+# EVERY MONDAY at 10:40 UTC: the comparison only. The other stages do not exist in that run.
+#
+# A change needs: the plan, then an approval, then the write connection. The approvals are set in
+# Azure DevOps, on the environment and on the connection, because a branch can change this file.
+
+trigger: none
+pr: none
+
+schedules:
+  - cron: '40 10 * * 1'
+    displayName: Weekly comparison, Monday morning
+    branches:
+      include:
+        - main
+    # Without this line, Azure DevOps skips the run when the code has not changed.
+    always: true
+
+parameters:
+  - name: task
+    displayName: What to do
+    type: string
+    default: plan
+    values:
+      - plan
+      - apply
+      - urgent-departure
+      - comparison
+  - name: employee
+    displayName: Employee number, for an urgent departure only
+    type: string
+    default: none
+
+variables:
+  - name: output
+    value: $(Build.ArtifactStagingDirectory)/employee-lifecycle
+  # The number is read from the environment, never written in a command: a typed text cannot become code.
+  - name: person
+    ${{ if eq(parameters.task, 'urgent-departure') }}:
+      value: -Urgent $env:EMPLOYEE
+    ${{ else }}:
+      value: ''
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - ${{ if or(eq(variables['Build.Reason'], 'Schedule'), eq(parameters.task, 'comparison')) }}:
+      - stage: Comparison
+        displayName: Compare the HR file with Entra ID
+        jobs:
+          - job: Compare
+            timeoutInMinutes: 30
+            steps:
+              - checkout: self
+                fetchDepth: 1
+                persistCredentials: false
+              - task: AzureCLI@2
+                displayName: Compare and write the report
+                inputs:
+                  azureSubscription: azure-employee-lifecycle-read
+                  scriptType: pscore
+                  scriptLocation: scriptPath
+                  scriptPath: 02-employee-lifecycle/Start-WeeklyComparison.ps1
+                  arguments: -OutputFolder "$(output)" -FailOnCritical
+
+  - ${{ else }}:
+      - stage: Plan
+        displayName: Make the plan, change nothing
+        jobs:
+          - job: Plan
+            timeoutInMinutes: 30
+            steps:
+              - checkout: self
+                fetchDepth: 1
+                persistCredentials: false
+              - task: AzureCLI@2
+                name: lifecycle
+                displayName: Write the plan
+                inputs:
+                  azureSubscription: azure-employee-lifecycle-read
+                  scriptType: pscore
+                  scriptLocation: scriptPath
+                  scriptPath: 02-employee-lifecycle/Start-EmployeeLifecycle.ps1
+                  arguments: -OutputFolder "$(output)" $(person)
+                env:
+                  EMPLOYEE: ${{ parameters.employee }}
+              - task: PublishPipelineArtifact@1
+                displayName: Keep the plan for the approval
+                inputs:
+                  targetPath: $(output)
+                  artifact: plan
+
+      - ${{ if in(parameters.task, 'apply', 'urgent-departure') }}:
+          - stage: Apply
+            displayName: Apply the approved plan
+            dependsOn: Plan
+            condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(dependencies.Plan.outputs['Plan.lifecycle.HasChanges'], 'true'))
+            # Two runs never change people at the same time. Needs the "Exclusive lock" check on the environment.
+            lockBehavior: sequential
+            jobs:
+              - deployment: Apply
+                timeoutInMinutes: 60
+                # The run waits here until a person approves.
+                environment: operations-approval
+                strategy:
+                  runOnce:
+                    deploy:
+                      steps:
+                        - checkout: self
+                          fetchDepth: 1
+                          persistCredentials: false
+                        - download: current
+                          artifact: plan
+                        - task: AzureCLI@2
+                          displayName: Apply the approved changes
+                          inputs:
+                            azureSubscription: azure-employee-lifecycle-write
+                            scriptType: pscore
+                            scriptLocation: scriptPath
+                            scriptPath: 02-employee-lifecycle/Start-EmployeeLifecycle.ps1
+                            arguments: -Apply -ApprovedPlan "$(Pipeline.Workspace)/plan/plan.json" -OutputFolder "$(output)" $(person)
+                          env:
+                            EMPLOYEE: ${{ parameters.employee }}
+                            # Used only to read the checks of the environment.
+                            SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+                        - task: PublishPipelineArtifact@1
+                          displayName: Keep the report
+                          # Also after a failure or a cancel: it holds the mailbox and the files to transfer.
+                          condition: always()
+                          inputs:
+                            targetPath: $(output)
+                            artifact: result-$(System.StageAttempt)
