@@ -214,6 +214,7 @@
     'Note.Impact'                 = ''
     'Note.Action'                 = ''
     'Note.Missing'                = 'Jours sans aucune donnée de coût Azure : {0}. La prévision utilise la moyenne pour ces jours.'
+    'Note.Gone'                   = 'Azure liste encore ces ressources, mais elles n''existent plus : {0}.'
     'Note.PlanNotMeasured'        = 'Plans App Service avec moins de 28 jours de mesures, non jugés : {0}.'
     'Note.PlanPeak'               = 'Plans App Service calmes en moyenne mais avec de courtes pointes, non proposés : {0}.'
     'Note.RecentDisk'             = 'Disques détachés depuis moins de {1} jours, pas encore proposés : {0}.'

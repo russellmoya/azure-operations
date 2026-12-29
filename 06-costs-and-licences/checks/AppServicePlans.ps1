@@ -59,5 +59,7 @@ foreach ($plan in Get-AzureList -Context $Context -Type 'Microsoft.Web/serverfar
     New-Recommendation -Id "plan-size:$group/$($plan.name)" -Text 'PlanSize' -Values $values -Risk Medium -Effort Medium -Saving $saving -Currency $cost.Currency -Reason $reason -ReasonValues $reasonValues -Before $cost.Month @item
 }
 
+$gone = $Context.Resources['/gone/Microsoft.Web/serverfarms']
+if ($gone) { New-ReportNote -Context $Context -Check $check -Text 'Gone' -Values ($gone -join ', ') }
 if ($notMeasured) { New-ReportNote -Context $Context -Check $check -Text 'PlanNotMeasured' -Values $notMeasured }
 if ($withPeak) { New-ReportNote -Context $Context -Check $check -Text 'PlanPeak' -Values $withPeak }

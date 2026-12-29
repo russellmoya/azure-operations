@@ -202,8 +202,8 @@ the preview of VS Code: open `06-costs-and-licences/output/demo-savings/costs-an
 
 ## Limits
 
-- It has only run with sample data so far. On the first real run, compare the month with the cost
-  analysis of the Azure portal.
+- The Azure checks have run on one small subscription only, and the Microsoft 365 checks with sample data
+  only. On your first run, compare the month with the cost analysis of the Azure portal.
 - The cost service that it uses is made for pay-as-you-go subscriptions. Microsoft advises another
   way for large contracts, and will retire this one, without a date yet. When it stops, the check
   becomes critical. The other way needs a storage account: see [PLAN.md](PLAN.md).

@@ -13,8 +13,13 @@ BeforeAll {
         $Result.Items | Where-Object { (Get-Field $_ 'Kind') -ne 'Note' } | ForEach-Object { "$((Get-Field $_ 'Kind') ?? $_.Level) $($_.Id)" }
     }
     function Get-Note($Result) { $Result.Items | Where-Object { (Get-Field $_ 'Kind') -eq 'Note' } | ForEach-Object What }
+    function New-List($Type, $Items) {
+        # The list of one type, and the list of all resources, which agrees.
+        New-Reply "*/${Type}?api-version*" $Items
+        New-Reply '*/resources?api-version*' @($Items | ForEach-Object { @{ id = $_.id; name = $_.name; type = $Type } })
+    }
     function New-Plan($Sku, $Capacity = 1, $Sites = 1, $Tier = 'Basic') {
-        New-Reply '*/Microsoft.Web/serverfarms?api-version*' @{
+        New-List 'Microsoft.Web/serverfarms' @{
             id = "$root/providers/Microsoft.Web/serverfarms/asp-test"; name = 'asp-test'; location = 'Canada Central'
             sku = @{ name = $Sku; tier = $Tier; capacity = $Capacity }; properties = @{ numberOfSites = $Sites; reserved = $true }
         }
@@ -26,7 +31,7 @@ BeforeAll {
     function New-Disk($State = 'Unattached', $Since = '2026-10-01T00:00:00Z', $Options = @{}) {
         $disk = @{ id = "$root/providers/Microsoft.Compute/disks/disk-test"; name = 'disk-test'; sku = @{ name = 'Premium_LRS' }; properties = @{ diskState = $State; diskSizeGB = 64; timeCreated = '2026-01-01T00:00:00Z'; LastOwnershipUpdateTime = $Since } }
         foreach ($key in $Options.Keys) { $disk[$key] = $Options[$key] }
-        New-Reply '*/Microsoft.Compute/disks?api-version*' $disk
+        New-List 'Microsoft.Compute/disks' $disk
     }
     function New-Tenant($Products, $Users, $SignIns = @(@{ id = 'someone'; signInActivity = @{ lastSuccessfulSignInDateTime = '2027-01-15T00:00:00Z' } })) {
         # Products: name = bought. Users: a list of @{ id; enabled; created; has = names; off = names with a service turned off }.
@@ -64,14 +69,21 @@ Describe 'Every check' {
         $result.Status | Should -Be 'Failed'
         $result.Items[0].Action | Should -Match 'not in the expected format'
     }
-    It '<Check> stops when Azure lists no <Type>, but the subscription has some' -ForEach @(
-        @{ Check = 'AppServicePlans'; Type = 'Microsoft.Web/serverfarms' }
-        @{ Check = 'UnattachedResources'; Type = 'Microsoft.Compute/disks' }
-        @{ Check = 'UnattachedResources'; Type = 'Microsoft.Network/publicIPAddresses' }
+    It '<Check>: when Azure forgets a resource of <Type> in its list, it is read alone' -ForEach @(
+        @{ Check = 'AppServicePlans'; Type = 'Microsoft.Web/serverfarms'; Name = 'asp-demo-shop' }
+        @{ Check = 'UnattachedResources'; Type = 'Microsoft.Compute/disks'; Name = 'disk-demo-files' }
+        @{ Check = 'UnattachedResources'; Type = 'Microsoft.Network/publicIPAddresses'; Name = 'pip-demo-files' }
     ) {
-        $result = Invoke-CostCheck (New-CostTestContext -Replies (New-Reply "*/${Type}?api-version*" @())) $Check
-        $result.Status | Should -Be 'Failed'
-        $result.Items[0].Action | Should -Match "shows nothing \($Type\)"
+        $empty = New-Reply "*/${Type}?api-version*" @()
+        $refused = Invoke-CostCheck (New-CostTestContext -Replies $empty, (New-Reply "*/$Type/*" @() 403)) $Check
+        $refused.Status | Should -Be 'Failed'
+        $refused.Items[0].Action | Should -Match 'Access was refused'
+
+        # "Not found" is an answer: the resource was just deleted. The report still says so.
+        $deleted = Invoke-CostCheck (New-CostTestContext -Replies $empty, (New-Reply "*/$Type/*" @() 404)) $Check
+        $deleted.Status | Should -Be 'Done'
+        Get-Finding $deleted | Should -BeNullOrEmpty
+        (Get-Note $deleted) -join ' ' | Should -Match "no longer exist: .*$Name"
     }
     It 'accepts an empty list when the subscription really has none' {
         $replies = (New-Reply '*/disks?api-version*' @()), (New-Reply '*/publicIPAddresses?api-version*' @()), (New-Reply '*/resources?api-version*' @{ id = "$root/providers/x/y/a"; name = 'a'; type = 'x/y' })
@@ -143,6 +155,24 @@ Describe 'AppServicePlans' {
         Get-Finding $result | Should -Be $Expected
         if ($Expected) { @($result.Items)[0].Saving | Should -Be $Saving }
     }
+    It 'finds a plan that is missing in <Case>' -ForEach @(
+        @{ Case = 'an empty list'; Listed = @() }
+        @{ Case = 'an incomplete list'; Listed = @('asp-other') }
+    ) {
+        $plans = foreach ($name in 'asp-other', 'asp-test') {
+            @{ id = "$root/providers/Microsoft.Web/serverfarms/$name"; name = $name; location = 'Canada Central'; sku = @{ name = 'B1'; tier = 'Basic'; capacity = 1 }; properties = @{ numberOfSites = [int]($name -eq 'asp-other') } }
+        }
+        $replies = @(
+            New-Reply '*/Microsoft.Web/serverfarms?api-version*' @($plans | Where-Object { $_.name -in $Listed })
+            New-Reply '*/resources?api-version*' @($plans | ForEach-Object { @{ id = $_.id; name = $_.name; type = 'Microsoft.Web/serverFarms' } })
+            New-Reply '*/asp-test/sites?*' @()
+            foreach ($plan in $plans) { @{ url = "*/serverfarms/$($plan.name)?api-version*"; replies = @(@{ status = 200; body = $plan }) } }
+        )
+        $result = Invoke-CostCheck (New-CostTestContext -Replies $replies) AppServicePlans
+        $result.Status | Should -Be 'Done'
+        Get-Finding $result | Should -Be 'Recommendation plan-empty:rg-demo-files/asp-test'
+        Get-Note $result | Should -BeNullOrEmpty
+    }
     It 'does not trust the number of apps alone' {
         $context = New-CostTestContext -Replies (New-Plan S1 1 0), (New-Reply '*/asp-test/sites?*' @{ name = 'app-hidden' })
         Get-Finding (Invoke-CostCheck $context AppServicePlans) | Should -BeNullOrEmpty
@@ -177,7 +207,7 @@ Describe 'UnattachedResources' {
     ) {
         $address = @{ id = "$root/providers/Microsoft.Network/publicIPAddresses/pip-test"; name = 'pip-test'; sku = @{ name = 'Standard' }; properties = @{} }
         $used = @{ id = "$root/providers/Microsoft.Network/publicIPAddresses/pip-used"; name = 'pip-used'; sku = @{ name = 'Standard' }; properties = $Properties }
-        $context = New-CostTestContext -Replies (New-Reply '*/publicIPAddresses?api-version*' $address, $used)
+        $context = New-CostTestContext -Replies (New-List 'Microsoft.Network/publicIPAddresses' @($address, $used))
         Get-Finding (Invoke-CostCheck $context UnattachedResources) | Should -Be 'Recommendation address:rg-demo-files/pip-test'
     }
     It 'proposes nothing more after a decision, until its date' -ForEach @(

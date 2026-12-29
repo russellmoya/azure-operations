@@ -63,8 +63,8 @@ High means that data can be lost for good.
 - **Oversized plan:** hourly measures for each instance during 28 days or more. The busiest hour stays under 40%, and
   no single minute goes above 80%. With 2 instances or more: one fewer, and the saving is known. With one: the next smaller
   size, and its price comes from the settings.
-- **An empty list is not proof.** The resource groups must be visible, and an empty list of disks must agree with the list
-  of all resources.
+- **An empty list is not proof.** The resource groups must be visible. The lists of plans, disks and addresses are
+  compared with the list of all resources, and each missing one is read alone.
 - **Licences:** paid licences only, without trials. The price comes from the settings with its date.
 - **Duplicates** come from a dated list of products, `included-licences.psd1`. Comparing the services misses the most
   usual cases: Office 365 E1 and E3 use different names for the same service.

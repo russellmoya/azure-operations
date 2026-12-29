@@ -39,4 +39,6 @@ foreach ($address in Get-AzureList -Context $Context -Type 'Microsoft.Network/pu
     New-Recommendation -Context $Context -Check $check -Id "address:$group/$($address.name)" -Text 'Address' -Risk Medium -Effort Low @item
 }
 
+$gone = @($Context.Resources['/gone/Microsoft.Compute/disks']) + @($Context.Resources['/gone/Microsoft.Network/publicIPAddresses'])
+if ($gone) { New-ReportNote -Context $Context -Check $check -Text 'Gone' -Values ($gone -join ', ') }
 if ($recent) { New-ReportNote -Context $Context -Check $check -Text 'RecentDisk' -Values $recent, $Context.Settings.Limits.DetachedDays }
