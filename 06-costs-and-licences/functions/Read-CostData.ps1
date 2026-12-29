@@ -25,6 +25,8 @@ function Read-CostData {
             if ((Get-Field $line 'kind' -Required) -notin 'legacy', 'modern') { Stop-Check -Reason UnexpectedAnswer -Detail 'kind' }
             $data = $line.properties
             $date = (ConvertTo-UtcDate (Get-Field $data 'date' -Required)).Date
+            # If Azure ignored the dates of the request, last month would look free without any warning.
+            if ($date -lt $month.AddDays(-1) -or $date -gt $next) { Stop-Check -Reason UnexpectedAnswer -Detail 'Azure ignored the dates' }
             # The filter is never trusted: a day outside this month could be counted twice.
             if ($date -lt $month -or $date -ge $next -or $date -gt $period.Through) { continue }
 

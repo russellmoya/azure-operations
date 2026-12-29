@@ -110,9 +110,13 @@ cannot separate them.
    | 6. Settings | `06-costs-and-licences/settings.psd1` |
    | 7. Pipeline | `/06-costs-and-licences/pipeline.yml` |
 
-On your computer, you can also sign in with `az login`, then run
-`./06-costs-and-licences/Start-CostReview.ps1`. What it can read depends on your own rights. A check that
-is refused says so.
+On your computer, keep your values in a copy named `settings.local.psd1`: Git ignores this file. What the
+report can read depends on your own rights. A check that is refused says so.
+
+```powershell
+az login
+./06-costs-and-licences/Start-CostReview.ps1 -SettingsPath ./06-costs-and-licences/settings.local.psd1
+```
 
 To turn a check off, set `Enabled = $false` in the settings. The report then says so.
 

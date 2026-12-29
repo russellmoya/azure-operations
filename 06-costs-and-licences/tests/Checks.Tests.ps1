@@ -107,6 +107,21 @@ Describe 'AzureCosts' {
         $all = Get-CostTable -Context $context -By All
         "$($all.Month) $($all.LastMonth)" | Should -Be '5 0'
     }
+    It 'stops when Azure ignores the dates of the request: last month would look free' {
+        $line = @{ kind = 'modern'; properties = @{ date = '2027-01-10T00:00:00Z'; costInBillingCurrency = 5; billingCurrencyCode = 'CAD'; instanceName = "$root/a"; chargeType = 'Usage'; meterCategory = 'Test' } }
+        $result = Invoke-CostCheck (New-CostTestContext -Replies (New-Reply '*/usageDetails*' $line)) AzureCosts
+        $result.Status | Should -Be 'Failed'
+        $result.Items[0].Action | Should -Match 'Azure ignored the dates'
+    }
+    It 'reads both formats of Azure: <Kind>' -ForEach @(
+        @{ Kind = 'legacy'; Fields = @{ cost = 5; billingCurrency = 'CAD'; resourceId = '/subscriptions/0/resourceGroups/rg-a/providers/a/b/c'; meterDetails = @{ meterCategory = 'Test' } } }
+        @{ Kind = 'modern'; Fields = @{ costInBillingCurrency = 5; billingCurrencyCode = 'CAD'; instanceName = '/subscriptions/0/resourceGroups/rg-a/providers/a/b/c'; meterCategory = 'Test' } }
+    ) {
+        $line = @{ kind = $Kind; properties = $Fields + @{ date = '2027-01-10T00:00:00Z'; chargeType = 'Usage' } }
+        $context = New-CostTestContext -Alone -Replies (New-Reply "*/usageDetails*ge%20%272027-01-01%27*" $line), (New-Reply '*/usageDetails*' @())
+        $row = @((Get-SharedData -Context $context -Name Costs).Rows)[0]
+        "$($row.Cost) $($row.Service) $($row.Group) $($row.Name)" | Should -Be '5 Test rg-a c'
+    }
     It 'names a group that is billed but not visible' {
         $context = New-CostTestContext -Costs @{ id = '/subscriptions/0/resourceGroups/rg-secret/providers/a/b/c'; service = 'Test'; perDay = 1 }
         Get-Finding (Invoke-CostCheck $context AzureCosts) | Should -Be 'Attention hidden:rg-secret'
