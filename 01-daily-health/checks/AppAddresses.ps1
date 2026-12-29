@@ -6,7 +6,7 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'AppAddresses'
-if (-not $Context.Settings.Apps) { Stop-Check -Reason NothingConfigured }
+Assert-Setting -Context $Context -Name Apps
 
 foreach ($app in $Context.Settings.Apps) {
     try {

@@ -6,7 +6,7 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'KeyVaultExpirations'
-if (-not $Context.Settings.ResourceGroups) { Stop-Check -Reason NothingConfigured }
+Assert-Setting -Context $Context -Name SubscriptionId, ResourceGroups
 
 $vaults = @()
 $allGroupsRead = $true

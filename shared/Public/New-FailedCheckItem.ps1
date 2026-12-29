@@ -30,8 +30,10 @@ function New-FailedCheckItem {
     $values = $name, $because, (Get-Text -Context $Context -Key "Fix.$reason")
 
     if (-not $Link) {
-        # Nothing precise to open: show the public status page of the service.
-        $Link = switch -Regex ($detail) {
+        # Nothing precise to open: show where the missing setting is, or the public status page of the service.
+        $Link = switch -Regex ("$reason $detail") {
+            '^NothingConfigured AzureDevOps' { 'https://dev.azure.com/'; break }
+            '^NothingConfigured' { 'https://portal.azure.com/#browse/resourcegroups'; break }
             'graph' { 'https://status.cloud.microsoft/'; break }
             'dev\.azure|visualstudio|AzureDevOps' { 'https://status.dev.azure.com/'; break }
             default { 'https://azure.status.microsoft/' }

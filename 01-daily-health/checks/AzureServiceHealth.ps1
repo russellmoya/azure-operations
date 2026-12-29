@@ -6,6 +6,7 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'AzureServiceHealth'
+Assert-Setting -Context $Context -Name SubscriptionId
 
 # Without queryStartTime, Azure returns three days only and hides older problems that are still open.
 $from = [uri]::EscapeDataString($Context.Now.AddDays(-90).ToString('M/d/yyyy', [cultureinfo]::InvariantCulture))

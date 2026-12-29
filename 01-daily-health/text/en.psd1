@@ -60,7 +60,7 @@
     'Fix.UnexpectedAnswer'      = 'The service may have changed. Check this part of the code.'
     'Reason.SignIn'             = 'Sign-in failed'
     'Fix.SignIn'                = 'Check the service connection, or sign in with the Azure CLI on your computer.'
-    'Reason.NothingConfigured'  = 'There is nothing to check in the settings'
+    'Reason.NothingConfigured'  = 'A value is missing in the settings'
     'Fix.NothingConfigured'     = 'Complete the settings, or turn this check off.'
     'Reason.NothingVisible'     = 'The service answered, but shows nothing'
     'Fix.NothingVisible'        = 'This usually means a missing permission. See the README.'

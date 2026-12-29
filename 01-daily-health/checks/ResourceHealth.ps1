@@ -6,7 +6,7 @@
 param([Parameter(Mandatory)] [object] $Context)
 
 $check = 'ResourceHealth'
-if (-not $Context.Settings.ResourceGroups) { Stop-Check -Reason NothingConfigured }
+Assert-Setting -Context $Context -Name SubscriptionId, ResourceGroups
 
 $levels = @{ Down = 'Critical'; Stopped = 'Attention'; Degraded = 'Attention'; Unknown = 'Information' }
 $total = 0

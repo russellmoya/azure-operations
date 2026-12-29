@@ -83,7 +83,19 @@ project". The report needs only the pipelines of this project.
 
 ## 6. Complete the settings
 
-Edit [settings.psd1](../01-daily-health/settings.psd1) in a branch, and merge it by pull request. fd
+Edit [settings.psd1](../01-daily-health/settings.psd1) in a branch, and merge it by pull request.
+Three values are empty and only you know them:
+
+| Setting | Where to find it | Example |
+|---|---|---|
+| `SubscriptionId` | Azure portal, **Subscriptions**, column "Subscription ID" | `'11111111-2222-3333-4444-555555555555'` |
+| `ResourceGroups` | Azure portal, **Resource groups**, column "Name" | `@('rg-web', 'rg-data')` |
+| `Apps` | The address that your users open, one line per app | `@{ Name = 'My site'; Address = 'https://my-site.example/' }` |
+
+`AzureDevOps` can stay empty: the pipeline knows its own project.
+
+If you do not use something, turn its check off with `Enabled = $false`. For example, turn off
+`AppAddresses` if you have no app. While a value is empty, only the checks that need it are critical.
 
 ## 7. Create the pipeline
 
@@ -92,7 +104,14 @@ Edit [settings.psd1](../01-daily-health/settings.psd1) in a branch, and merge it
 3. **Run**. Azure DevOps asks once for the permission to use `azure-daily-health`: accept.
 4. Open the run, then the **Extensions** tab: the report is there.
 
-On the first run, the step "Get the previous report" shows a warning. This is normal.
+**Messages that are normal.** Until a run has written a report, the step "Get the previous report"
+shows a red error: "No builds currently exist", or that the artifact was not found. The run continues.
+
+**If the run is red**, open the **Extensions** tab first:
+
+- There is a report: the script works, and at least one item is critical. Read these items.
+- There is no report: the script stopped too early. The reason is at the end of the step "Check
+  everything and write the report".
 
 ## 8. Get the email
 
@@ -102,8 +121,10 @@ A scheduled run is not started by you, so do not count on the default notificati
 2. Category **Build**, template **A build fails**. Limit it to this pipeline.
 3. Check the address, then **Finish**.
 
-**Test it.** In a test branch, put a wrong resource group name in the settings, then run the
-pipeline by hand on this branch. The run must fail and the email must arrive. Delete the branch.
+**Test it.** Azure DevOps also sends a default email for a run that you start by hand. It would
+hide a mistake in your new subscription, so turn it off first: **User settings > Notifications >
+Build completes > Off**. Then put a wrong resource group name in the settings of a test branch, and
+run the pipeline by hand on this branch. The run must fail and the email must arrive. Delete the branch.
 
 ## 9. Check the second day
 

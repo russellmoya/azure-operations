@@ -41,7 +41,9 @@ Describe 'pipeline.yml' {
     }
     It 'fails on a critical item, but still keeps the report' {
         $steps | Should -Match '-FailOnCritical'
-        $steps | Should -Match '(?s)PublishPipelineArtifact@1.*condition: succeededOrFailed\(\)'
+        # Without a report there is nothing to keep, and a second error would only hide the first one.
+        $steps | Should -Match "(?s)PublishPipelineArtifact@1.*condition: and\(succeededOrFailed\(\), eq\(variables\['ReportWritten'\], 'true'\)\)"
+        Get-Content "$PSScriptRoot/../Start-DailyHealth.ps1" -Raw | Should -Match 'variable=ReportWritten\]true'
         $steps | Should -Match 'allowFailedBuilds: true'
     }
 }
