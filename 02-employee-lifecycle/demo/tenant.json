@@ -1,0 +1,71 @@
+{
+  "now": "2027-01-12T13:00:00Z",
+  "domain": "demo.example",
+  "licenceState": "Active",
+  "groups": [
+    {"id":"a0000000-0000-4000-8000-000000000001","displayName":"lab-sales","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000002","displayName":"lab-finance","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000003","displayName":"lab-support","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000004","displayName":"lab-it","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000005","displayName":"lab-licence-standard","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":"e0000000-0000-4000-8000-000000000001"},
+    {"id":"a0000000-0000-4000-8000-000000000006","displayName":"lab-licence-premium","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":"e0000000-0000-4000-8000-000000000002"},
+    {"id":"a0000000-0000-4000-8000-000000000007","displayName":"lab-app-crm","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000008","displayName":"lab-app-accounting","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000009","displayName":"lab-app-tickets","groupTypes":[],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null},
+    {"id":"a0000000-0000-4000-8000-000000000010","displayName":"lab-all-staff","groupTypes":["DynamicMembership"],"mailEnabled":false,"isAssignableToRole":null,"onPremisesSyncEnabled":null,"licence":null}
+  ],
+  "users": [
+    {"id":"b0000000-0000-4000-8000-000000001001","number":"E1001","login":"lab-E1001@demo.example","name":"Alice Martin","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001002","number":"E1002","login":"lab-E1002@demo.example","name":"Bruno Tremblay","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001003","number":"E1003","login":"lab-E1003@demo.example","name":"Chloé Gagnon","open":false,"synced":null,"sessionsClosed":"2026-07-01T12:00:00Z","groups":[],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001004","number":"E1004","login":"lab-E1004@demo.example","name":"David Nguyen","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-it","lab-licence-premium","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001005","number":"E1005","login":"lab-E1005@demo.example","name":"Emma Roy","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-support","lab-licence-standard","lab-app-crm","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001006","number":"E1006","login":"lab-E1006@demo.example","name":"Farid Haddad","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001007","number":"E1007","login":"lab-E1007@demo.example","name":"Grace Bouchard","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001008","number":"E1008","login":"lab-E1008@demo.example","name":"Hugo Lavoie","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-it","lab-licence-premium","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001009","number":"E1009","login":"lab-E1009@demo.example","name":"Inès Fortin","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001010","number":"E1010","login":"lab-E1010@demo.example","name":"Jules Bergeron","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001011","number":"E1011","login":"lab-E1011@demo.example","name":"Karim Benali","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-support","lab-licence-standard","lab-app-crm","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001012","number":"E1012","login":"lab-E1012@demo.example","name":"Léa Pelletier","open":false,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001013","number":"E1013","login":"lab-E1013@demo.example","name":"Marc Côté","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001014","number":"E1014","login":"lab-E1014@demo.example","name":"Nadia Rahman","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001015","number":"E1015","login":"lab-E1015@demo.example","name":"Olivier Girard","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001016","number":"E1016","login":"lab-E1016@demo.example","name":"Paula Mendes","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-it","lab-licence-premium","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001017","number":"E1017","login":"lab-E1017@demo.example","name":"Quentin Simard","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001018","number":"E1018","login":"lab-E1018@demo.example","name":"Rosa Alvarez","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001019","number":"E1019","login":"lab-E1019@demo.example","name":"Samuel Boucher","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-support","lab-licence-standard","lab-app-crm","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001020","number":"E1020","login":"lab-E1020@demo.example","name":"Tania Petrov","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-it","lab-licence-premium","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001021","number":"E1021","login":"lab-E1021@demo.example","name":"Ugo Leclerc","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001022","number":"E1022","login":"lab-E1022@demo.example","name":"Valérie Morin","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001023","number":"E1023","login":"lab-E1023@demo.example","name":"William Chen","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-support","lab-licence-standard","lab-app-crm","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001024","number":"E1024","login":"lab-E1024@demo.example","name":"Xavier Dubé","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-it","lab-licence-premium","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001025","number":"E1025","login":"lab-E1025@demo.example","name":"Yasmine Karam","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001026","number":"E1026","login":"lab-E1026@demo.example","name":"Zoé Lambert","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001027","number":"E1027","login":"lab-E1027@demo.example","name":"Antoine Caron","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-support","lab-licence-standard","lab-app-crm","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001028","number":"E1028","login":"lab-E1028@demo.example","name":"Béatrice Ouellet","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-it","lab-licence-premium","lab-app-tickets","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001029","number":"E1029","login":"lab-E1029@demo.example","name":"Carlos Rivera","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-sales","lab-licence-standard","lab-app-crm","lab-all-staff"],"passes":[],"licences":[]},
+    {"id":"b0000000-0000-4000-8000-000000001030","number":"E1030","login":"lab-E1030@demo.example","name":"Diane Hébert","open":true,"synced":null,"sessionsClosed":"2026-10-01T12:00:00Z","groups":["lab-finance","lab-licence-standard","lab-app-accounting","lab-all-staff"],"passes":[],"licences":[]}
+  ],
+  "roles": [
+    {"principalId":"b0000000-0000-4000-8000-000000001020"}
+  ],
+  "eligibleRoles": [],
+  "roleDefinitions": [
+    {"id":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7","properties":{"roleName":"Reader","permissions":[{"actions":["*/read"],"notActions":[]}]}},
+    {"id":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c","properties":{"roleName":"Contributor","permissions":[{"actions":["*"],"notActions":["Microsoft.Authorization/*/Delete","Microsoft.Authorization/*/Write"]}]}},
+    {"id":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635","properties":{"roleName":"Owner","permissions":[{"actions":["*"],"notActions":[]}]}}
+  ],
+  "azureRoles": [
+    {"id":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab-web/providers/Microsoft.Authorization/roleAssignments/c0000000-0000-4000-8000-000000000001","properties":{"principalId":"b0000000-0000-4000-8000-000000001007","scope":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab-web","roleDefinitionId":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c"}},
+    {"id":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab-data/providers/Microsoft.Authorization/roleAssignments/c0000000-0000-4000-8000-000000000002","properties":{"principalId":"b0000000-0000-4000-8000-000000001005","scope":"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab-data","roleDefinitionId":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"}},
+    {"id":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleAssignments/c0000000-0000-4000-8000-000000000003","properties":{"principalId":"a0000000-0000-4000-8000-000000000004","scope":"/subscriptions/00000000-0000-0000-0000-000000000000","roleDefinitionId":"/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"}}
+  ],
+  "devices": [
+    {"id":"3f9a0b1c-0000-4000-8000-000000000001","operatingSystem":"Windows","trustType":"AzureAd","registeredOwners":[{"id":"b0000000-0000-4000-8000-000000001007"}]},
+    {"id":"7c21d4e8-0000-4000-8000-000000000002","operatingSystem":"iOS","trustType":"Workplace","registeredOwners":[{"id":"b0000000-0000-4000-8000-000000001007"}]},
+    {"id":"51be90aa-0000-4000-8000-000000000003","operatingSystem":"Windows","trustType":"AzureAd","registeredOwners":[{"id":"b0000000-0000-4000-8000-000000001005"}]},
+    {"id":"9d04c7f2-0000-4000-8000-000000000004","operatingSystem":"Windows","trustType":"AzureAd","registeredOwners":[{"id":"b0000000-0000-4000-8000-000000001001"}]}
+  ],
+  "vault": [],
+  "refuse": []
+}
