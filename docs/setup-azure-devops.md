@@ -83,7 +83,7 @@ project". The report needs only the pipelines of this project.
 
 ## 6. Complete the settings
 
-Edit [settings.psd1](../01-daily-health/settings.psd1) in a branch, and merge it by pull request.
+Edit [settings.psd1](../01-daily-health/settings.psd1) in a branch, and merge it by pull request. fd
 
 ## 7. Create the pipeline
 
